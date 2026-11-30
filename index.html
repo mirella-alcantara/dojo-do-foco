@@ -464,6 +464,9 @@ input[type=text],input[type=number],input[type=time],select{background:var(--pan
 .m-tabs .jp{font-size:14px;opacity:.8}
 .m-tabs .n:not(:empty){font-family:var(--num);font-size:15px;line-height:1;background:color-mix(in srgb,currentColor 16%,transparent);border-radius:5px;padding:1px 5px}
 .m-panel{padding:14px}
+.p-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;align-items:start}
+.p-grid .p-wide{grid-column:1 / -1}
+@media (max-width:560px){.p-tabs .pc-u{display:none}}
 @media (max-width:560px){.m-tabs{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.m-tabs button{justify-content:center;padding:6px 4px;font-size:13px;gap:4px}.m-tabs .jp{display:none}}
 .m-sub{color:var(--muted);font-size:14px;margin:0 0 10px}
 .m-new{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
@@ -1250,35 +1253,52 @@ p,.small,.quote,.dl-sub,.next-sub{text-wrap:pretty}
       </div>
     </section>
 
-    <!-- PERFIL -->
+    <!-- PERFIL: em abas, como Missões. Personagem (editar quem está no dojo), Elenco (trocar e criar), Progresso e Loja. -->
     <section class="view" id="view-perfil" hidden>
-      <div class="stack">
-        <div class="page-h"><h2>Personagens</h2><span class="mono">Crie, edite e escolha quem estuda com você</span></div>
-        <div class="cols">
+      <div class="m-wrap">
+        <div class="m-head">
+          <h2 class="m-title">Perfil <em class="jp">人</em></h2>
+          <div class="m-tabs p-tabs" role="tablist" aria-label="Partes do perfil">
+            <button type="button" role="tab" data-ptab="pers" id="pt-pers" aria-controls="pp-pers"><span class="jp" aria-hidden="true">人</span>Personagem</button>
+            <button type="button" role="tab" data-ptab="elenco" id="pt-elenco" aria-controls="pp-elenco"><span class="jp" aria-hidden="true">団</span>Elenco<span class="n" id="pc-elenco"></span></button>
+            <button type="button" role="tab" data-ptab="prog" id="pt-prog" aria-controls="pp-prog"><span class="jp" aria-hidden="true">進</span>Progresso</button>
+            <button type="button" role="tab" data-ptab="loja" id="pt-loja" aria-controls="pp-loja"><span class="jp" aria-hidden="true">店</span>Loja<span class="n" id="pc-loja"></span></button>
+          </div>
+        </div>
+
+        <div role="tabpanel" id="pp-pers" aria-labelledby="pt-pers">
           <div class="card" id="editor"></div>
-          <div class="stack">
-            <div class="card">
-              <h3>Seu elenco</h3>
-              <ul class="list" id="roster" style="gap:8px"></ul>
-              <div style="margin-top:12px"><button class="btn primary sm" id="newChar" type="button">Criar personagem do zero</button></div>
-            </div>
-            <div class="card">
-              <h3>Criar a partir de um modelo</h3>
-              <p class="small" style="margin-bottom:10px">Toque num modelo para criar a sua versão. Ela já entra no dojo e fica aberta para editar.</p>
-              <div class="presets-grid" id="presetsGrid"></div>
-            </div>
-            <div class="card"><h3>Título e caminho</h3><ol class="path" id="path"></ol></div>
-            <div class="card"><h3>Atributos do seu estudo</h3><div class="stats4" id="stats4"></div></div>
-            <div class="card"><h3>Conquistas <span class="mono" id="achCount"></span></h3><ul class="ach" id="ach"></ul></div>
-            <div class="card">
-              <h3>Loja de recompensas <span class="cost" id="shopRyo"></span></h3>
-              <ul class="list" id="rewards" style="gap:6px"></ul>
-              <form id="rewardForm" class="inrow" style="margin-top:12px">
-                <input type="text" id="rewardIn" placeholder="Sua recompensa" maxlength="60" required aria-label="Nome da recompensa">
-                <input type="number" id="rewardCost" min="5" max="999" value="50" aria-label="Custo em ryō" style="flex:0 0 90px">
-                <button class="btn sm" type="submit">Criar</button>
-              </form>
-            </div>
+        </div>
+
+        <div class="stack" role="tabpanel" id="pp-elenco" aria-labelledby="pt-elenco" hidden>
+          <div class="card">
+            <h3>Seu elenco</h3>
+            <ul class="list" id="roster" style="gap:8px"></ul>
+            <div style="margin-top:12px"><button class="btn primary sm" id="newChar" type="button">Criar personagem do zero</button></div>
+          </div>
+          <div class="card">
+            <h3>Criar a partir de um modelo</h3>
+            <p class="small" style="margin-bottom:10px">Toque num modelo para criar a sua versão. Ela já entra no dojo e fica aberta para editar.</p>
+            <div class="presets-grid" id="presetsGrid"></div>
+          </div>
+        </div>
+
+        <div class="p-grid" role="tabpanel" id="pp-prog" aria-labelledby="pt-prog" hidden>
+          <div class="card"><h3>Título e caminho</h3><ol class="path" id="path"></ol></div>
+          <div class="card"><h3>Atributos do seu estudo</h3><div class="stats4" id="stats4"></div></div>
+          <div class="card p-wide"><h3>Conquistas <span class="mono" id="achCount"></span></h3><ul class="ach" id="ach"></ul></div>
+        </div>
+
+        <div role="tabpanel" id="pp-loja" aria-labelledby="pt-loja" hidden>
+          <div class="card">
+            <h3>Loja de recompensas <span class="cost" id="shopRyo"></span></h3>
+            <p class="small" style="margin-bottom:10px">Troque os ryō que você ganha estudando por recompensas de verdade, que você mesmo define.</p>
+            <ul class="list" id="rewards" style="gap:6px"></ul>
+            <form id="rewardForm" class="inrow" style="margin-top:12px">
+              <input type="text" id="rewardIn" placeholder="Sua recompensa" maxlength="60" required aria-label="Nome da recompensa">
+              <input type="number" id="rewardCost" min="5" max="999" value="50" aria-label="Custo em ryō" style="flex:0 0 90px">
+              <button class="btn sm" type="submit">Criar</button>
+            </form>
           </div>
         </div>
       </div>
@@ -4926,7 +4946,17 @@ function renderRoster(){
   const ro = $('#roster'), roK = rosH + JSON.stringify(S.chars.map(c => [c.cls, c.look, c.col])); if (ro._k === roK) return; ro._k = roK; ro.innerHTML = rosH;
   $$('#roster .ros').forEach(li => { const ch = S.chars.find(c => c.id === li.dataset.id); drawFront(li.querySelector('canvas').getContext('2d'), 5, 29, { pal:charPal(ch), legs:'stand', arm:'down', u:1 }); wpnDraw(li, ch); });
 }
+/* Perfil em abas: só uma parte aparece por vez. Editar, criar ou duplicar alguém leva para a aba Personagem. */
+const P_TABS = ['pers','elenco','prog','loja'];
+let pTab = 'pers';
+function renderPTabs(){
+  P_TABS.forEach(k => { const on = k === pTab, t = $('#pt-' + k); t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; $('#pp-' + k).hidden = !on; });
+  $('#pc-elenco').textContent = S.chars.length > 1 ? S.chars.length : '';
+  $('#pc-loja').innerHTML = S.ryo ? `${S.ryo}<span class="pc-u"> ryō</span>` : '';
+}
+function pGo(k, focus){ pTab = k; renderPTabs(); if (focus) $('#pt-' + k).focus(); window.scrollTo({ top:0 }); }
 function renderPerfil(){
+  renderPTabs();
   renderEditor(); renderRoster();
   const pg = $('#presetsGrid');
   if (!pg.childElementCount) {
@@ -5295,6 +5325,11 @@ function wire(){
     const nx = $(`#questFocus [data-qn-step="${+i + 1}"]`); if (nx) { e.preventDefault(); nx.focus(); } /* Enter vai para o próximo pomodoro; no último, cria */
   });
   $('#questFocus').addEventListener('submit', e => { if (!e.target.closest('.qn-form')) return; e.preventDefault(); questCreate(); });
+  $('#view-perfil .p-tabs').addEventListener('click', e => { const b = e.target.closest('[data-ptab]'); if (b) pGo(b.dataset.ptab, true); });
+  $('#view-perfil .p-tabs').addEventListener('keydown', e => {
+    const i = P_TABS.indexOf(pTab), n = P_TABS.length, m = { ArrowRight:1, ArrowLeft:-1 }[e.key];
+    if (m) { e.preventDefault(); pGo(P_TABS[(i + m + n) % n], true); }
+  });
   $('#view-missoes .m-tabs').addEventListener('click', e => { const b = e.target.closest('[data-mtab]'); if (!b) return; mTab = b.dataset.mtab; renderMissoes(); b.focus(); });
   $('#view-missoes .m-tabs').addEventListener('keydown', e => {
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
@@ -5391,7 +5426,7 @@ function wire(){
     const a = b.dataset.ed;
     if (a === 'activate') { S.activeChar = ch.id; addLog(`${ch.name || 'Sua personagem'} entrou no dojo.`); renderAll(); save(); }
     if (a === 'resetcol') { ch.col = {}; edChanged(true); }
-    if (a === 'dup') { const c = newChar(JSON.parse(JSON.stringify(ch))); c.name = (ch.name || 'Personagem') + ' (cópia)'; S.chars.push(c); S.editChar = c.id; renderPerfil(); save(); toast('Cópia criada.'); }
+    if (a === 'dup') { const c = newChar(JSON.parse(JSON.stringify(ch))); c.name = (ch.name || 'Personagem') + ' (cópia)'; S.chars.push(c); S.editChar = c.id; pTab = 'pers'; renderPerfil(); save(); toast('Cópia criada. Ela está no Elenco.'); }
     if (a === 'del') {
       if (S.chars.length < 2) return;
       if (delArmed !== ch.id) { delArmed = ch.id; renderEditor(); setTimeout(() => { if (delArmed === ch.id) { delArmed = null; if (S.view === 'perfil') renderEditor(); } }, 4000); return; }
@@ -5403,7 +5438,7 @@ function wire(){
   $('#roster').addEventListener('click', e => {
     const b = e.target.closest('[data-r]'); if (!b) return;
     const id = b.closest('.ros').dataset.id;
-    if (b.dataset.r === 'edit') { S.editChar = id; renderPerfil(); $('#editor').scrollIntoView({ behavior:reduced ? 'auto' : 'smooth', block:'start' }); }
+    if (b.dataset.r === 'edit') { S.editChar = id; pTab = 'pers'; renderPerfil(); window.scrollTo({ top:0 }); }
     if (b.dataset.r === 'use') { S.activeChar = id; S.editChar = id; const ch = HERO(); addLog(`${ch.name || 'Sua personagem'} entrou no dojo.`); toast(`${ch.name || 'Personagem'} está no dojo.`); renderAll(); }
     save();
   });
@@ -5413,13 +5448,13 @@ function wire(){
     applyOpt(ch, +v.dataset.vis); renderAll(); save();
     toast(`${ch.name || 'Personagem'} agora usa o visual ${'ABC'[+v.dataset.vis]}.`);
   });
-  $('#newChar').addEventListener('click', () => { const c = newChar({ name:'Nova personagem', cls:'samurai' }); S.chars.push(c); S.activeChar = c.id; S.editChar = c.id; edOpen.id = true; renderAll(); save(); toast('Personagem criada. Dê um nome e monte o visual.'); });
+  $('#newChar').addEventListener('click', () => { const c = newChar({ name:'Nova personagem', cls:'samurai' }); S.chars.push(c); S.activeChar = c.id; S.editChar = c.id; edOpen.id = true; pTab = 'pers'; renderAll(); save(); window.scrollTo({ top:0 }); toast('Personagem criada. Dê um nome e monte o visual.'); });
   $('#presetsGrid').addEventListener('click', e => {
     const b = e.target.closest('[data-preset]'); if (!b) return;
     const c = newChar(JSON.parse(JSON.stringify(PRESETS[+b.dataset.preset])));
     if (S.chars.some(x => x.name === c.name)) c.name += ' ' + (S.chars.filter(x => x.name.startsWith(c.name)).length + 1);
-    S.chars.push(c); S.activeChar = c.id; S.editChar = c.id;
-    addLog(`${c.name}, ${CLASSES[c.cls].n}, entrou no elenco.`); toast(`${c.name} entrou no dojo.`); renderAll(); save();
+    S.chars.push(c); S.activeChar = c.id; S.editChar = c.id; pTab = 'pers';
+    addLog(`${c.name}, ${CLASSES[c.cls].n}, entrou no elenco.`); toast(`${c.name} entrou no dojo.`); renderAll(); save(); window.scrollTo({ top:0 });
   });
   const setScene = v => { if (!SCENES[v]) return; S.cfg.scene = v; parts = []; bgDirty = true; build3d(); if (S3.view) $('#rvName').textContent = SCENES[v]; renderStage(); if (S.view === 'jogo') renderJogo(); save(); };
   $('#sceneSel').addEventListener('change', e => setScene(e.target.value));
