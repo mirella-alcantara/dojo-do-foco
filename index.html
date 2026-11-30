@@ -383,6 +383,9 @@ body.focusing .dj-sheet,body.focusing .dj-more{display:none}
 .steps label{display:flex;gap:9px;align-items:flex-start;cursor:pointer;font-size:15px;line-height:1.4}
 .steps input{margin-top:4px;accent-color:var(--phase);width:16px;height:16px;flex:none}
 .steps .ok{color:var(--muted);text-decoration:line-through}
+.qf-steps li{border-radius:8px;padding:4px 6px;margin:0 -6px;border-left:3px solid transparent}
+.qf-steps li.is-next{background:color-mix(in srgb,var(--matcha) 14%,transparent);border-left-color:var(--matcha)}
+.qf-steps li.is-next label span::after{content:'Próximo';margin-left:8px;padding:1px 7px;border-radius:99px;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;vertical-align:2px;color:var(--on);background:var(--matcha)}
 .toms{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 10px}
 .tm{width:12px;height:12px;border-radius:50%;border:2px solid var(--pink)}
 .tm.f{background:var(--pink)}.tm.over{background:var(--gold);border-color:var(--gold)}
@@ -4687,7 +4690,7 @@ function toms(t){ let r = ''; const n = Math.max(t.est, t.done); for (let i = 0;
 function questFocus(t){
   const C = CATS[t.cat] || CATS.ler, ok = t.steps.filter(s => s.ok).length, nx = t.steps.find(s => !s.ok);
   const pct = t.steps.length ? Math.round(ok / t.steps.length * 100) : 0;
-  const next = nx ? `<span>Próximo passo</span>${esc(nx.txt)}` : t.steps.length ? '<span>Tudo feito</span>Conclua a missão para ganhar o XP.' : '<span>Primeiro passo</span>Escreva abaixo a menor coisa que dá para fazer agora.';
+  const next = nx ? '' : t.steps.length ? '<span>Tudo feito</span>Conclua a missão para ganhar o XP.' : '<span>Primeiro passo</span>Escreva abaixo a menor coisa que dá para fazer agora.';
   return `<section class="qf" aria-label="Missão em foco">
       <div class="qf-top">
         <button type="button" class="qf-chip" data-q="cat" data-id="${t.id}" title="Trocar o tipo">${C.n}</button>
@@ -4695,8 +4698,8 @@ function questFocus(t){
         <span class="qf-tag">Em foco</span>
       </div>
       <h3 class="qf-name">${esc(t.name)}</h3>
-      <div class="qf-next">${next}</div>
-      ${t.steps.length ? `<ul class="steps qf-steps">${t.steps.map(s => `<li><label><input type="checkbox" data-step="${s.id}" data-task="${t.id}" ${s.ok ? 'checked' : ''}><span class="${s.ok ? 'ok' : ''}">${esc(s.txt)}</span></label>${`<button class="ibtn" data-q="delstep" data-id="${t.id}" data-s="${s.id}" aria-label="Remover passo: ${esc(s.txt)}" title="Remover passo">×</button>`}</li>`).join('')}</ul>
+      ${next ? `<div class="qf-next">${next}</div>` : ''}
+      ${t.steps.length ? `<ul class="steps qf-steps">${t.steps.map(s => `<li class="${s === nx ? 'is-next' : ''}"><label><input type="checkbox" data-step="${s.id}" data-task="${t.id}" ${s.ok ? 'checked' : ''}><span class="${s.ok ? 'ok' : ''}">${esc(s.txt)}</span></label>${`<button class="ibtn" data-q="delstep" data-id="${t.id}" data-s="${s.id}" aria-label="Remover passo: ${esc(s.txt)}" title="Remover passo">×</button>`}</li>`).join('')}</ul>
       <div class="qf-prog"><div class="qf-bar"><i style="width:${pct}%"></i></div><span>${ok} de ${t.steps.length}</span></div>` : ''}
       <form class="addstep qf-add" data-id="${t.id}"><input type="text" maxlength="80" placeholder="${nx || !t.steps.length ? 'Próximo passo pequeno' : 'Mais um passo?'}" aria-label="Novo passo" autocomplete="off"><button class="btn sm" type="submit">+ Passo</button></form>
       <div class="qf-act"><button type="button" class="btn ghost sm" data-q="del" data-id="${t.id}">Remover</button><button type="button" class="btn primary sm" data-q="fin" data-id="${t.id}">Concluir missão</button></div>
