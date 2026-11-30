@@ -490,6 +490,16 @@ input[type=text],input[type=number],input[type=time],select{background:var(--pan
 .qf-steps li{display:flex;justify-content:space-between;gap:6px}
 .qf-steps li{align-items:center}
 .qf-steps .ibtn{width:34px;height:34px;font-size:20px;line-height:1;border:2px solid transparent;border-radius:8px}
+.qf-sug{display:flex;flex-direction:column;gap:6px;margin:10px 0 0}
+.qf-sug button{display:flex;align-items:center;gap:8px;text-align:left;padding:8px 10px;border:2px dashed color-mix(in srgb,var(--violet) 40%,var(--line));border-radius:8px;background:none;font:inherit;font-size:15px;color:var(--muted);cursor:pointer;transition:color .15s,border-color .15s,background-color .15s}
+.qf-sug button span{font-weight:700;color:var(--violet)}
+.qf-sug button:hover{color:var(--ink);border-style:solid;border-color:var(--violet);background:color-mix(in srgb,var(--violet) 8%,transparent)}
+/* × de apagar: some até você passar o mouse ou focar a linha; em tela de toque fica bem apagado */
+.qf-steps .ibtn,.q-item > .ibtn{opacity:0;transition:opacity .15s,color .15s,border-color .15s,background-color .15s}
+.qf-steps li:hover .ibtn,.qf-steps li:focus-within .ibtn,.q-item:hover > .ibtn,.q-item:focus-within > .ibtn{opacity:1}
+@media (hover:none){.qf-steps .ibtn,.q-item > .ibtn{opacity:.35}}
+.undo{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:61;display:flex;align-items:center;gap:14px;padding:8px 8px 8px 16px;border-radius:10px;background:var(--dlg);color:var(--dlg-ink);border:2px solid var(--dlg-ink);box-shadow:0 8px 24px rgba(0,0,0,.35);font-size:15px;animation:jIn .18s ease-out}
+.undo button{border:0;border-radius:7px;padding:6px 12px;background:var(--violet);color:var(--on);font:inherit;font-weight:700;font-size:14px;cursor:pointer}
 .qf-steps .ibtn:hover{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 45%,transparent);background:color-mix(in srgb,var(--danger) 10%,transparent)}
 .qf-prog{display:flex;align-items:center;gap:10px;margin:10px 0 0;font-size:13px;color:var(--muted)}
 .qf-bar{flex:1;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
@@ -1499,6 +1509,7 @@ p,.small,.quote,.dl-sub,.next-sub{text-wrap:pretty}
   </div>
 </nav>
 <div class="toast" id="toast" hidden></div>
+<div class="undo" id="undoBar" role="status" hidden><span></span><button type="button" id="undoBtn">Desfazer</button></div>
 <div id="gate" hidden>
   <div class="gate-box" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
     <h1 id="gateTitle">Dojo do Foco</h1>
@@ -2169,6 +2180,13 @@ function checkDay(){
 }
 function addLog(txt, c=''){ S.log.unshift({ t:Date.now(), txt, c }); S.log = S.log.slice(0, 100); }
 let toastT;
+/* Desfazer: apagar é na hora e o aviso oferece voltar atrás por 7 s (melhor que pedir confirmação a cada vez). */
+let UNDO = null, undoT = 0;
+function offerUndo(msg, restore){
+  const u = $('#undoBar'); if (!u) return;
+  UNDO = restore; u.querySelector('span').textContent = msg; u.hidden = false;
+  clearTimeout(undoT); undoT = setTimeout(() => { u.hidden = true; UNDO = null; }, 7000);
+}
 function toast(msg){ const el = $('#toast'); el.textContent = msg; el.classList.remove('out'); el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { el.classList.add('out'); toastT = setTimeout(() => { el.hidden = true; el.classList.remove('out'); }, 200); }, 4000); }
 function addXP(n){
   S.xp += n; day().xp += n;
@@ -4697,6 +4715,21 @@ function renderStrip(){
 let mTab = 'estudo';
 const EST_STEPS = [1,2,3,4,6,8];
 const QUEST_EX = ['Ler o capítulo 3','Lista de exercícios','Revisar anotações da aula','Resumo para a prova'];
+/* Passos sugeridos por tipo: dividir em passos é a parte mais difícil para quem tem TDAH.
+   Modelos fixos (sem IA), cada um do tamanho de um pomodoro. Aparecem em cinza e só entram com um toque. */
+const STEP_TPL = {
+  ler:['Ler as primeiras páginas','Marcar as ideias principais','Anotar as dúvidas'],
+  escrever:['Listar os tópicos do texto','Escrever o primeiro parágrafo','Revisar o que escrevi'],
+  exercicios:['Resolver as questões 1 a 5','Conferir as respostas','Refazer as que errei'],
+  programar:['Entender o que precisa ser feito','Fazer a primeira parte funcionar','Testar e corrigir'],
+  revisar:['Reler as anotações','Refazer os exemplos','Anotar as dúvidas']
+};
+/* Sugestões que ainda faltam: só enquanto a missão não tem passos escritos pela pessoa. */
+function stepSugs(t){
+  const tpl = STEP_TPL[t.cat] || STEP_TPL.ler;
+  if (t.steps.some(x => !tpl.includes(x.txt))) return [];
+  return tpl.filter(x => !t.steps.some(y => y.txt === x));
+}
 /* Adivinha o tipo pelas palavras, para a pessoa não ter que escolher nada ao criar. Dá para trocar depois. */
 function guessCat(v){
   const t = v.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -4728,6 +4761,7 @@ function questFocus(t){
       ${next ? `<div class="qf-next">${next}</div>` : ''}
       ${t.steps.length ? `<ul class="steps qf-steps">${t.steps.map(s => `<li class="${s === nx ? 'is-next' : ''}"><label><input type="checkbox" data-step="${s.id}" data-task="${t.id}" ${s.ok ? 'checked' : ''}><span class="${s.ok ? 'ok' : ''}">${esc(s.txt)}</span></label>${`<button class="ibtn" data-q="delstep" data-id="${t.id}" data-s="${s.id}" aria-label="Remover passo: ${esc(s.txt)}" title="Remover passo">×</button>`}</li>`).join('')}</ul>
       <div class="qf-prog"><div class="qf-bar"><i style="width:${pct}%"></i></div><span>${ok} de ${t.steps.length}</span></div>` : ''}
+      ${(() => { const sg = stepSugs(t); return sg.length ? `<div class="qf-sug" role="group" aria-label="Passos sugeridos">${sg.map(x => `<button type="button" data-q="addsug" data-id="${t.id}" data-v="${esc(x)}" aria-label="Adicionar passo: ${esc(x)}"><span aria-hidden="true">+</span>${esc(x)}</button>`).join('')}</div>` : ''; })()}
       <form class="addstep qf-add" data-id="${t.id}"><input type="text" maxlength="80" placeholder="${nx || !t.steps.length ? 'Próximo passo pequeno' : 'Mais um passo?'}" aria-label="Novo passo" autocomplete="off"><button class="btn sm" type="submit">+ Passo</button></form>
       <div class="qf-act"><button type="button" class="btn ghost sm" data-q="del" data-id="${t.id}">Remover</button><button type="button" class="btn primary sm" data-q="fin" data-id="${t.id}">Concluir missão</button></div>
     </section>`;
@@ -4748,7 +4782,7 @@ function questNew(q){
       <div class="qn-step">Nova missão · 2 de 2</div>
       <h3 class="qf-name">${esc(q.name)}</h3>
       <p class="qn-hint">Um passo pequeno para cada pomodoro. O que ainda não souber pode ficar em branco.</p>
-      <form class="qn-form">${Array.from({ length:q.est }, (_, i) => `<label class="qn-row"><span>Pomodoro ${i + 1}</span><input type="text" maxlength="80" data-qn-step="${i}" value="${esc(q.steps[i] || '')}" placeholder="${i === 0 ? 'ex.: ler as páginas 1 a 10' : 'O que fazer neste pomodoro?'}" autocomplete="off"></label>`).join('')}
+      <form class="qn-form">${Array.from({ length:q.est }, (_, i) => `<label class="qn-row"><span>Pomodoro ${i + 1}</span><input type="text" maxlength="80" data-qn-step="${i}" value="${esc(q.steps[i] || '')}" placeholder="${(() => { const tp = (STEP_TPL[q.cat] || STEP_TPL.ler)[i]; return tp ? 'ex.: ' + lc1(tp) : 'O que fazer neste pomodoro?'; })()}" autocomplete="off"></label>`).join('')}
         <div class="qf-act"><button type="button" class="btn ghost sm" data-qn="back">Voltar</button><button type="submit" class="btn primary sm">Criar missão</button></div>
       </form>
     </section>`;
@@ -4777,7 +4811,7 @@ function renderMissoes(){
   const st = $('#questFocus .qf-add input'), stVal = st ? st.value : '', stFocus = st && document.activeElement === st;
   const open = S.tasks.filter(t => !t.fin), done = S.tasks.filter(t => t.fin);
   const cur = open.find(t => t.id === S.active);
-  $('#questEx').innerHTML = $('#questIn').value.trim() ? '' : `<span class="lb">Ideias:</span>${QUEST_EX.map(x => `<button type="button" data-ex="${esc(x)}">${esc(x)}</button>`).join('')}`;
+  $('#questEx').innerHTML = $('#questIn').value.trim() || open.length || qNew ? '' : `<span class="lb">Ideias:</span>${QUEST_EX.map(x => `<button type="button" data-ex="${esc(x)}">${esc(x)}</button>`).join('')}`;
   const qa = document.activeElement, qaStep = qa && qa.dataset ? qa.dataset.qnStep : null;
   $('#questFocus').innerHTML = qNew ? questNew(qNew) : cur ? questFocus(cur) : open.length ? '<div class="qf-empty">Toque em Focar numa missão abaixo.</div>' : '<div class="qf-empty">Nenhuma missão. Escreva acima e aperte Enter.</div>';
   const rest = open.filter(t => t !== cur);
@@ -5281,8 +5315,16 @@ function wire(){
     if (a === 'sel') { S.active = t.id; }
     if (a === 'cat') { const ks = Object.keys(CATS); t.cat = ks[(ks.indexOf(t.cat) + 1) % ks.length]; }
     if (a === 'est') { const i = EST_STEPS.indexOf(t.est); t.est = EST_STEPS[(i + 1) % EST_STEPS.length]; }
-    if (a === 'del') { S.tasks = S.tasks.filter(x => x !== t); if (S.active === t.id) S.active = null; }
-    if (a === 'delstep') t.steps = t.steps.filter(s => s.id !== b.dataset.s);
+    if (a === 'del') {
+      const i = S.tasks.indexOf(t), was = S.active === t.id;
+      S.tasks.splice(i, 1); if (was) S.active = null;
+      offerUndo('Missão apagada.', () => { S.tasks.splice(i, 0, t); if (was) S.active = t.id; });
+    }
+    if (a === 'delstep') {
+      const j = t.steps.findIndex(x => x.id === b.dataset.s), st = t.steps[j];
+      if (st) { t.steps.splice(j, 1); offerUndo('Passo apagado.', () => t.steps.splice(j, 0, st)); }
+    }
+    if (a === 'addsug') t.steps.push({ id:uid(), txt:b.dataset.v, ok:false });
     if (a === 'fin') {
       t.fin = true; S.totals.quests++; S.stats.sab++;
       const xp = 15 + (hasPerk('quest20') ? 20 : 0);
@@ -5294,6 +5336,7 @@ function wire(){
     if (a === 'cat' || a === 'est') { const f = $(`#questFocus [data-q="${a}"]`); if (f) f.focus(); }
   };
   $('#quests').addEventListener('click', questClick);
+  $('#undoBtn').addEventListener('click', () => { if (!UNDO) return; UNDO(); UNDO = null; clearTimeout(undoT); $('#undoBar').hidden = true; renderAll(); save(); });
   $('#questFocus').addEventListener('click', questClick);
   $('#questsDone').addEventListener('click', questClick);
   $('#pausaTabs').addEventListener('click', e => { const b = e.target.closest('[data-pztab]'); if (!b) return; pzTab = b.dataset.pztab; renderPausa(); const f = $(`[data-pztab="${pzTab}"]`); if (f) f.focus(); });
