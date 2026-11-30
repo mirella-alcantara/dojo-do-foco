@@ -1498,11 +1498,15 @@ const ICONS = {
   star:['.....##.....','.....##.....','....####....','....####....','############','.##########.','..########..','...######...','..###..###..','..##....##..','.##......##.','.#........#.'],
   trophy:['############','#.########.#','#.########.#','.##########.','..########..','...######...','....####....','.....##.....','.....##.....','....####....','...######...','..########..']
 };
+const ICON_SVG = {};
 function icon(name){
+  if (ICON_SVG[name]) return ICON_SVG[name];
   const m = ICONS[name]; let r = '';
   m.forEach((row, y) => { for (let x = 0; x < row.length; x++) if (row[x] === '#') r += `<rect x="${x}" y="${y}" width="1" height="1"/>`; });
-  return `<svg class="ico" viewBox="0 0 12 12" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true">${r}</svg>`;
+  return ICON_SVG[name] = `<svg class="ico" viewBox="0 0 12 12" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true">${r}</svg>`;
 }
+/* Troca o HTML só quando mudou: evita recriar a mesma lista (e recalcular o layout) a cada atualização. */
+function setHTML(el, html){ if (el && el._h !== html) { el.innerHTML = html; el._h = html; } return el; }
 
 /* ================= Dados ================= */
 const PHASES = {
@@ -2826,14 +2830,26 @@ function frontGrid(p, o){
   }
   return { cells:out, GW, GH, OXG, OYG, rows:base.length };
 }
-function drawFront(c, x, yb, o){
-  const u = o.u || 2, p = frontPal(o.pal), G = frontGrid(p, o);
-  const top = Math.round(yb - G.rows*u + (o.dy || 0));
+/* O desenho do boneco só depende das cores e da pose: cada combinação é pintada uma vez numa imagem guardada
+   e depois copiada inteira. Posição e "respiração" (dy) não entram na chave. */
+const SPRITES = new Map();
+function frontSprite(p, o, u){
+  const key = JSON.stringify([p, o.arm, o.blink, o.cls, o.legs, o.look, o.towel, o.weapon, u, !!o.flip]);
+  let sp = SPRITES.get(key); if (sp) return sp;
+  const G = frontGrid(p, o), cv = document.createElement('canvas'); cv.width = G.GW*u; cv.height = G.GH*u;
+  const x = cv.getContext('2d');
   for (let gy = 0; gy < G.GH; gy++) for (let gx = 0; gx < G.GW; gx++) {
     const col = G.cells[gy*G.GW + gx]; if (!col) continue;
-    const i = gx - G.OXG, j = gy - G.OYG;
-    c.fillStyle = col; c.fillRect(Math.round(o.flip ? x + (13 - i)*u : x + i*u), top + j*u, u, u);
+    x.fillStyle = col; x.fillRect((o.flip ? G.GW - 1 - gx : gx)*u, gy*u, u, u);
   }
+  sp = { cv, rows:G.rows, dx:(o.flip ? 14 + G.OXG - G.GW : -G.OXG)*u, dy:-G.OYG*u };
+  if (SPRITES.size > 300) SPRITES.clear();
+  SPRITES.set(key, sp); return sp;
+}
+function drawFront(c, x, yb, o){
+  const u = o.u || 2, p = frontPal(o.pal), sp = frontSprite(p, o, u);
+  const top = Math.round(yb - sp.rows*u + (o.dy || 0)), sm = c.imageSmoothingEnabled;
+  c.imageSmoothingEnabled = false; c.drawImage(sp.cv, Math.round(x) + sp.dx, top + sp.dy); c.imageSmoothingEnabled = sm;
   const P = (i, j, w, h, col) => { if (!col) return; c.fillStyle = col; c.fillRect(Math.round(o.flip ? x + (14 - i - w)*u : x + i*u), top + j*u, w*u, h*u); };
   return { top, P, u };
 }
@@ -4233,6 +4249,8 @@ function frame(now){
   if (S3.view) return; /* na visão do reino a cena fica escondida: não precisa desenhar */
   if (now - lastDraw < SCENE_MS() - 2) return;
   lastDraw = now;
+  /* Fora do dojo a cena fica escondida: não desenha (só o retrato animado do Perfil). */
+  if (S.view !== 'dojo') { lastFrame = now; drawPortrait(now); return; }
   const dt = Math.min(0.08, (now - lastFrame)/1000); lastFrame = now;
   if (bgDirty) { drawBG(hourNow()); bgDirty = false; }
   g.setTransform(K, 0, 0, K, 0, 0); g.imageSmoothingEnabled = false;
@@ -4587,13 +4605,13 @@ function heroLine(){
   return L[1];
 }
 function renderStrip(){
-  const d = day(), t = activeTask();
-  $('#strip').innerHTML = [
+  const d = day(), t = activeTask(), sk = streak();
+  setHTML($('#strip'), [
     ['sword','var(--violet)', `${d.mins} min de foco`, `${d.pomos} de ${S.cfg.goal} pomodoros hoje`],
     ['cup','var(--matcha)', `${d.breaks} pausas feitas`, d.skips ? `${d.skips} puladas` : 'Nenhuma pulada'],
     ['tomato','var(--pink)', t ? `${t.done}/${t.est} na missão` : 'Sem missão ativa', t ? esc(t.name) : 'Crie na aba Missões'],
-    ['flame','var(--gold)', `${streak()} ${streak() === 1 ? 'dia' : 'dias'} seguidos`, `${S.ryo} ryō na bolsa`]
-  ].map(([i, col, b, s]) => `<div><span style="color:${col}">${icon(i)}</span><div style="min-width:0"><b>${b}</b><span>${s}</span></div></div>`).join('');
+    ['flame','var(--gold)', `${sk} ${sk === 1 ? 'dia' : 'dias'} seguidos`, `${S.ryo} ryō na bolsa`]
+  ].map(([i, col, b, s]) => `<div><span style="color:${col}">${icon(i)}</span><div style="min-width:0"><b>${b}</b><span>${s}</span></div></div>`).join(''));
   const sc = S.distr.length; $('#scrollCount').textContent = sc ? `${sc} ${sc === 1 ? 'item' : 'itens'} no pergaminho.` : 'Pergaminho vazio. Mente leve.';
 }
 let mTab = 'estudo';
@@ -4693,7 +4711,7 @@ function renderEditor(){
   const opt = (obj, cur) => Object.entries(obj).map(([v, n]) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${esc(n)}</option>`).join('');
   const grp = (k, m) => `<div class="ed-label">${{ hs:'Penteado', tr:'Traje', acc:'Acessório', face:'Rosto', ex:'Roupa extra' }[k]}</div><div class="opts">${Object.entries(m).map(([v, n]) => `<button type="button" data-look="${k}" data-v="${v}" aria-pressed="${L[k] === v}">${n}</button>`).join('')}</div>`;
   const spent = Object.keys(SPEC).reduce((a, k) => a + (+ch.spec[k] || 0), 0);
-  $('#editor').innerHTML = `
+  const edH = `
     <div class="ed-head"><h3>Editando: ${esc(ch.name || 'Sem nome')}</h3>${active ? '<span class="tagon">NO DOJO</span>' : '<button class="btn primary sm" data-ed="activate" type="button">Usar no dojo</button>'}</div>
     <div class="p-portrait"><canvas id="bigPortrait" width="96" height="60"></canvas></div>
     <details class="ed-sec" data-sec="id" ${edOpen.id ? 'open' : ''}><summary>Identidade</summary>
@@ -4727,7 +4745,8 @@ function renderEditor(){
       <button class="btn sm" data-ed="dup" type="button">Duplicar</button>
       <button class="btn sm warn" data-ed="del" type="button" ${S.chars.length < 2 ? 'disabled title="É preciso ter pelo menos uma personagem"' : ''}>${delArmed === ch.id ? 'Clique de novo para excluir' : 'Excluir personagem'}</button>
     </div>`;
-  visDraw($('#editor'), ch); wpnDraw($('#editor'), ch);
+  const ed = $('#editor'), edK = edH + JSON.stringify(ch); if (ed._k === edK) return; ed._k = edK; ed.innerHTML = edH;
+  visDraw(ed, ch); wpnDraw(ed, ch);
 }
 /* Ícones das armas: pixel art 16x16 desenhada à mão, com contorno, brilho e sombra. */
 const WPN_PAL = {"o": "#170f22", "s": "#f4f6fb", "S": "#a7b0c8", "k": "#2c2346", "w": "#e6dcc0", "g": "#f5c66b", "G": "#b9852c", "b": "#b07a45", "B": "#73492a", "p": "#f6f1e4", "P": "#cfc4a8", "r": "#e0444f", "c": "#8ff3f6", "C": "#3fb7c7"};
@@ -4748,21 +4767,25 @@ function wpnIcon(c, id){
 }
 function wpnDraw(root){ root.querySelectorAll('canvas[data-wi]').forEach(c => wpnIcon(c, c.dataset.wi)); }
 function renderRoster(){
-  $('#roster').innerHTML = S.chars.map(ch => {
+  const rosH = S.chars.map(ch => {
     const C = CLASSES[ch.cls] || CLASSES.samurai, act = ch.id === S.activeChar;
     return `<li class="row-item ros ${ch.id === S.editChar ? 'editing' : ''}" data-id="${ch.id}"><canvas width="24" height="30"></canvas>
       <div class="n"><b>${esc(ch.name || 'Sem nome')}</b> ${act ? '<span class="tagon">NO DOJO</span>' : ''}<br><span class="small ros-sub">${esc(ch.title || C.n)}<span class="ros-wpn"><canvas class="wpn-mini" width="16" height="16" data-wi="${ch.weapon}" aria-hidden="true"></canvas>${esc(WEAPONS[ch.weapon] || '')}</span></span>
       <div class="spec-mini">${Object.entries(SPEC).map(([k, n]) => `<span>${n.slice(0, 3).toUpperCase()} ${ch.spec[k]}</span>`).join('')}</div></div>
       <div class="acts"><button class="btn sm" data-r="edit">Editar</button>${act ? '' : '<button class="btn sm primary" data-r="use">Usar</button>'}</div></li>`;
   }).join('');
+  const ro = $('#roster'), roK = rosH + JSON.stringify(S.chars.map(c => [c.cls, c.look, c.col])); if (ro._k === roK) return; ro._k = roK; ro.innerHTML = rosH;
   $$('#roster .ros').forEach(li => { const ch = S.chars.find(c => c.id === li.dataset.id); drawFront(li.querySelector('canvas').getContext('2d'), 5, 29, { pal:charPal(ch), legs:'stand', arm:'down', u:1 }); wpnDraw(li, ch); });
 }
 function renderPerfil(){
   renderEditor(); renderRoster();
-  $('#presetsGrid').innerHTML = PRESETS.map((p, i) => `<button type="button" class="pre" data-preset="${i}"><canvas width="24" height="30"></canvas><b>${esc(p.name)}</b><span>${CLASSES[p.cls].n}</span></button>`).join('');
-  $$('#presetsGrid .pre').forEach(b => drawFront(b.querySelector('canvas').getContext('2d'), 5, 29, { pal:charPal(PRESETS[+b.dataset.preset]), legs:'stand', arm:'down', u:1 }));
-  $('#path').innerHTML = TITLES.map((t, i) => { const nx = TITLES[i+1]; const now = S.lvl >= t[0] && (!nx || S.lvl < nx[0]); return `<li class="${now ? 'now' : S.lvl >= t[0] ? 'got' : ''}"><span>${t[1]} <span class="jp">${t[2]}</span></span><span class="mono" style="font-size:16px">Nível ${t[0]}</span></li>`; }).join('');
-  $('#stats4').innerHTML = [['Foco','foco','pomodoros completos'],['Sabedoria','sab','missões e revisões'],['Disciplina','disc','ciclos e metas'],['Vitalidade','vit','pausas feitas']].map(([n, k, s]) => `<div class="attr" style="text-align:left;padding:10px"><div class="k">${n}</div><div class="v">${S.stats[k]}</div><div class="k">${s}</div></div>`).join('');
+  const pg = $('#presetsGrid');
+  if (!pg.childElementCount) {
+    pg.innerHTML = PRESETS.map((p, i) => `<button type="button" class="pre" data-preset="${i}"><canvas width="24" height="30"></canvas><b>${esc(p.name)}</b><span>${CLASSES[p.cls].n}</span></button>`).join('');
+    $$('#presetsGrid .pre').forEach(b => drawFront(b.querySelector('canvas').getContext('2d'), 5, 29, { pal:charPal(PRESETS[+b.dataset.preset]), legs:'stand', arm:'down', u:1 }));
+  }
+  setHTML($('#path'), TITLES.map((t, i) => { const nx = TITLES[i+1]; const now = S.lvl >= t[0] && (!nx || S.lvl < nx[0]); return `<li class="${now ? 'now' : S.lvl >= t[0] ? 'got' : ''}"><span>${t[1]} <span class="jp">${t[2]}</span></span><span class="mono" style="font-size:16px">Nível ${t[0]}</span></li>`; }).join(''));
+  setHTML($('#stats4'), [['Foco','foco','pomodoros completos'],['Sabedoria','sab','missões e revisões'],['Disciplina','disc','ciclos e metas'],['Vitalidade','vit','pausas feitas']].map(([n, k, s]) => `<div class="attr" style="text-align:left;padding:10px"><div class="k">${n}</div><div class="v">${S.stats[k]}</div><div class="k">${s}</div></div>`).join(''));
   const n = ACH.filter(a => S.ach[a.id]).length; $('#achCount').textContent = `${n}/${ACH.length}`;
   $('#ach').innerHTML = ACH.map(a => `<li class="badge ${S.ach[a.id] ? 'on' : ''}" title="${a.d}"><span class="badge-i">${icon(a.ic)}</span><b>${a.n}</b><small>${S.ach[a.id] ? 'Conquistada' : a.d}</small></li>`).join('');
   $('#shopRyo').textContent = `· ${S.ryo} ryō`;
@@ -4842,17 +4865,17 @@ function renderResumo(){
   const cur = info(sumDay);
   $('#daySelTxt').textContent = cur.short; $('#daySelDot').style.background = cur.col;
   $('#daySel').setAttribute('aria-label', `Dia: ${fmtDate(sumDay)}, ${cur.dd.pomos} de ${g} pomodoros. Trocar dia`);
-  $('#dayList').innerHTML = keys.map(k => { const x = info(k), p = Math.min(100, Math.round(x.dd.pomos / g * 100));
+  setHTML($('#dayList'), keys.map(k => { const x = info(k), p = Math.min(100, Math.round(x.dd.pomos / g * 100));
     return `<li role="option" id="dopt-${k}" data-k="${k}" aria-selected="${k === sumDay}" aria-label="${fmtDate(k)}, ${x.tier}, ${x.dd.pomos} de ${g} pomodoros">
       <span class="dsel-dot" style="background:${x.col}"></span>
       <span class="do-t"><b>${k === todayK ? '<em>Hoje</em> ' : ''}${WD[x.dt.getDay()]}, ${String(x.d).padStart(2, '0')}/${String(x.m).padStart(2, '0')}</b><small>${x.tier}</small></span>
       <span class="do-n"><span>${x.dd.pomos}/${g}</span><i><i class="${p >= 100 ? 'done' : ''}" style="width:${p}%"></i></i></span>
-      <span class="do-ok" aria-hidden="true"></span></li>`; }).join('');
+      <span class="do-ok" aria-hidden="true"></span></li>`; }).join(''));
   if (dayListOpen) dayActive(dayActiveK || sumDay);
   const i = keys.indexOf(sumDay);
   $('#dayPrev').disabled = i >= keys.length - 1; $('#dayNext').disabled = i <= 0;
   let body; try { body = summaryHTML(sumDay); } catch (e) { console.error('Resumo do dia', sumDay, e); body = '<div class="card"><p class="empty">Não consegui montar o resumo deste dia.</p></div>'; }
-  const sb = $('#sumBody'), changed = sb.dataset.k !== sumDay; sb.innerHTML = body; sb.dataset.k = sumDay;
+  const sb = $('#sumBody'), changed = sb.dataset.k !== sumDay; setHTML(sb, body); sb.dataset.k = sumDay;
   if (changed && sb.dataset.k0) { sb.classList.remove('swap'); void sb.offsetWidth; sb.classList.add('swap'); } sb.dataset.k0 = '1';
   const dc = $('#dayCv'), dd = S.days[sumDay]; if (dc && dd) { const h = hourNow(); drawCardArtTo(dc, HERO(), DAY_TIERS[dayTier(dd)][1], h, effAmb(skyAt(h).amb, WX[wxNow()])); }
 }
@@ -5273,14 +5296,15 @@ function wire(){
   renderPipBtn();
   try { navigator.mediaSession && navigator.mediaSession.setActionHandler('enterpictureinpicture', () => { if (S.timer.running) pipOpen(); }); } catch(e){}
   document.addEventListener('click', () => { if (S.timer.running && CAN_PIP && !pipOn()) pipOpen(); }, true);
-  $('#cfg-vol').addEventListener('input', e => { S.cfg.vol = +e.target.value; save(); });
+  let volT = 0; const saveSoon = () => { clearTimeout(volT); volT = setTimeout(save, 400); }; /* arrastar o volume não salva a cada passo */
+  $('#cfg-vol').addEventListener('input', e => { S.cfg.vol = +e.target.value; saveSoon(); });
   $('#cfg-bg3d').addEventListener('change', e => { S.cfg.bg3d = e.target.checked; if (S.cfg.bg3d) { S3.failed = false; S3.lite = false; if (PERF.lvl > 1) PERF.lvl = 1; init3d(); } else show3d(false); save(); });
   $('#realmBtn').addEventListener('click', () => realmView(true));
   $('#rvClose').addEventListener('click', () => realmView(false));
   const rvStep = d => { const ks = Object.keys(SCENES), i = ks.indexOf(S.cfg.scene); setScene(ks[(i + d + ks.length) % ks.length]); };
   $('#rvPrev').addEventListener('click', () => rvStep(-1)); $('#rvNext').addEventListener('click', () => rvStep(1));
   document.addEventListener('keydown', e => { if (!S3.view) return; if (e.key === 'Escape') realmView(false); else if (e.key === 'ArrowLeft') rvStep(-1); else if (e.key === 'ArrowRight') rvStep(1); });
-  $('#cfg-musicVol').addEventListener('input', e => { S.cfg.musicVol = +e.target.value; musicVolume(S.cfg.musicVol); save(); });
+  $('#cfg-musicVol').addEventListener('input', e => { S.cfg.musicVol = +e.target.value; musicVolume(S.cfg.musicVol); saveSoon(); });
   document.addEventListener('pointerdown', () => { if (!MUS.on) musicSync(); }, { passive:true });
   $('#clockPill').addEventListener('click', () => { if (S.cfg.sky === 'auto') return; S.cfg.sky = 'auto'; applyUI(); renderAll(); save(); toast('A cena voltou a seguir o horário real.'); });
   $('#skyOpts').addEventListener('click', e => { const b = e.target.closest('[data-sky]'); if (!b) return; S.cfg.sky = b.dataset.sky; applyUI(); renderAll(); save(); });
