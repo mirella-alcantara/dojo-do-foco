@@ -164,16 +164,17 @@ body[data-view="dojo"] .brand h1,body[data-view="dojo"] .brand .mono{text-shadow
 /* Placa de vidro lilás atrás do timer: o cenário atrás fica desfocado e o número sempre legível
    (desfoque e fundo translúcido são os recursos mais eficazes para texto sobre fundo cheio). */
 #view-dojo .clock-ov{position:relative;left:auto;top:auto;padding:12px clamp(18px,3vw,34px) 14px;border-radius:26px;
-  background:linear-gradient(180deg,rgba(214,196,255,.18),rgba(170,140,255,.08)),rgba(16,11,34,.42);
-  -webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);
+  background:linear-gradient(180deg,rgba(214,196,255,.08),rgba(170,140,255,.03)),rgba(16,11,34,.12);
+  -webkit-backdrop-filter:blur(3px) saturate(120%);backdrop-filter:blur(3px) saturate(120%);
   border:1px solid rgba(225,210,255,.30);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.32),inset 0 0 22px rgba(200,180,255,.08),0 16px 40px -18px rgba(10,4,30,.8)}
-#view-dojo .clock-ov::before{content:"";position:absolute;inset:1px 1px 55% 1px;border-radius:25px 25px 40% 40% / 25px 25px 16px 16px;background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,0));pointer-events:none}
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){#view-dojo .clock-ov{background:rgba(22,16,44,.86)}}
-#view-dojo .clock-label{color:#d9ccff;letter-spacing:.14em}
-#view-dojo .clock-time{text-shadow:0 2px 0 rgba(20,10,50,.45)}
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.24),inset 0 0 18px rgba(200,180,255,.05),0 12px 30px -20px rgba(10,4,30,.6)}
+#view-dojo .clock-ov::before{content:"";position:absolute;inset:1px 1px 55% 1px;border-radius:25px 25px 40% 40% / 25px 25px 16px 16px;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,0));pointer-events:none}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){#view-dojo .clock-ov{background:rgba(22,16,44,.38)}}
+#view-dojo .clock-label{color:#e6dcff;letter-spacing:.14em;text-shadow:0 1px 0 rgba(14,8,34,.9),0 0 8px rgba(14,8,34,.85)}
+/* placa quase transparente: quem garante a leitura é o próprio número, com contorno escuro e um halo suave atrás */
+#view-dojo .clock-time{-webkit-text-stroke:3px rgba(14,8,34,.6);paint-order:stroke fill;text-shadow:0 3px 0 rgba(14,8,34,.75),0 0 18px rgba(12,6,30,.8),0 0 42px rgba(12,6,30,.55)}
 .clock-bar{display:none}
-#view-dojo .clock-bar{display:block;height:5px;margin:10px auto 0;width:min(78%,320px);border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden}
+#view-dojo .clock-bar{display:block;height:5px;margin:10px auto 0;width:min(78%,320px);border-radius:3px;background:rgba(14,8,34,.45);box-shadow:0 0 0 1px rgba(255,255,255,.12);overflow:hidden}
 #view-dojo .clock-bar i{display:block;height:100%;border-radius:3px;background:#d4c4ff;transition:width .25s linear}
 #view-dojo .clock-sub{color:#efe8ff}
 #view-dojo .clock-time{font-size:clamp(72px,14vw,148px)}
