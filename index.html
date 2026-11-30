@@ -177,6 +177,16 @@ body[data-view="dojo"] .brand h1,body[data-view="dojo"] .brand .mono{text-shadow
 #view-dojo .clock-bar{display:block;height:5px;margin:10px auto 0;width:min(78%,320px);border-radius:3px;background:rgba(14,8,34,.45);box-shadow:0 0 0 1px rgba(255,255,255,.12);overflow:hidden}
 #view-dojo .clock-bar i{display:block;height:100%;border-radius:3px;background:#d4c4ff;transition:width .25s linear}
 #view-dojo .clock-sub{color:#efe8ff}
+.clock-day{display:none}
+#view-dojo .clock-day{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:9px;flex-wrap:wrap}
+#view-dojo .cd-dots{display:inline-flex;gap:5px}
+#view-dojo .cd-dots i{width:9px;height:9px;border-radius:50%;background:rgba(14,8,34,.5);box-shadow:inset 0 0 0 1px rgba(255,255,255,.28)}
+#view-dojo .cd-dots i.on{background:#d4c4ff;box-shadow:0 0 6px rgba(212,196,255,.7)}
+#view-dojo .cd-dots i.now{box-shadow:inset 0 0 0 2px #d4c4ff;animation:cdNow 1.6s ease-in-out infinite}
+@keyframes cdNow{50%{opacity:.45}}
+@media (prefers-reduced-motion:reduce){#view-dojo .cd-dots i.now{animation:none}}
+#view-dojo .cd-n{font-size:12px;font-weight:700;letter-spacing:.06em;color:#e6dcff;text-shadow:0 1px 0 rgba(14,8,34,.9),0 0 8px rgba(14,8,34,.85)}
+#view-dojo .clock-day.done .cd-n{color:#8fd18b}
 #view-dojo .clock-time{font-size:clamp(72px,14vw,148px)}
 #view-dojo .clock-label{font-size:clamp(13px,1.6vw,18px)}
 #view-dojo .clock-sub{font-size:clamp(14px,1.7vw,18px);font-weight:700;margin-top:6px;overflow-wrap:anywhere}
@@ -213,6 +223,10 @@ body.focusing .dj-sheet,body.focusing .dj-more{display:none}
   #view-dojo .clock-time{font-size:56px}
   #view-dojo .clock-ov{padding:8px 18px 10px;border-radius:20px}
   #view-dojo .clock-bar{margin-top:7px}
+  #view-dojo .clock-day{margin-top:6px;gap:6px}
+  #view-dojo .cd-dots{gap:4px}
+  #view-dojo .cd-dots i{width:7px;height:7px}
+  #view-dojo .cd-n{font-size:11px}
   #view-dojo .clock-sub{font-size:14px;margin-top:2px}
   #view-dojo .lanterns{display:none}
   #view-dojo .dlg{padding:12px 12px 16px;gap:8px}
@@ -1105,6 +1119,7 @@ p,.small,.quote,.dl-sub,.next-sub{text-wrap:pretty}
             <div class="clock-label" id="clockLabel"></div>
             <div class="clock-time" id="clockTime">25:00</div>
             <div class="clock-bar" aria-hidden="true"><i id="cbar"></i></div>
+            <div class="clock-day" id="clockDay" role="img"></div>
             <div class="clock-sub" id="clockSub"></div>
           </div>
           <div class="lanterns dj-chip" id="lanterns" title="Ciclo até a pausa longa"></div>
@@ -2387,7 +2402,8 @@ function start(){
   const T = S.timer; if (T.running) return;
   if (T.phase === 'focus' && !T.started) {
     const t = activeTask();
-    S.cur = { t:Date.now(), plan:S.draft.plan.trim(), taskId:t ? t.id : null, taskName:t ? t.name : '', cat:t ? t.cat : null, energy:S.draft.energy };
+    const ns = nextStepOf(t);
+    S.cur = { t:Date.now(), plan:S.draft.plan.trim() || (ns ? ns.txt : ''), taskId:t ? t.id : null, taskName:t ? t.name : '', cat:t ? t.cat : null, energy:S.draft.energy };
     if (S.draft.energy) day().energy.push({ t:Date.now(), v:S.draft.energy });
     addLog(`Batalha contra ${enemy().n}${S.cur.plan ? ': ' + S.cur.plan : ''}.`);
     momentsReset(); planSurprises(0);
@@ -4392,6 +4408,11 @@ function renderBanner(){
   el.hidden = false;
 }
 function fmtDate(k){ const [y, m, d] = k.split('-').map(Number); const s = new Date(y, m-1, d).toLocaleDateString('pt-BR', { weekday:'long', day:'numeric', month:'long' }); return s.charAt(0).toUpperCase() + s.slice(1); }
+/* Próximo passo ainda não feito da missão, e o texto cinza do campo Meta.
+   O passo vem no infinitivo ("Reler a aula"), então a frase usa dois-pontos em vez de "terei…". */
+const nextStepOf = t => t && (t.steps || []).find(x => !x.ok);
+const lc1 = x => x ? x.charAt(0).toLowerCase() + x.slice(1) : x;
+function metaHint(){ const n = nextStepOf(activeTask()); return n ? `Quando o sino tocar: ${lc1(n.txt)}` : 'Quando o sino tocar, terei…'; }
 function dlgState(){
   const T = S.timer;
   if (T.miniDone) return 'mini';
@@ -4401,7 +4422,8 @@ function dlgState(){
 let dlgKey = '';
 function renderDialog(force){
   const T = S.timer, st = dlgState();
-  const key = [st, T.running, T.started, armed, T.phase, S.brk.checked.length, S.tasks.length, S.active, S.cfg.music].join('|');
+  const ns = nextStepOf(activeTask());
+  const key = [st, T.running, T.started, armed, T.phase, S.brk.checked.length, S.tasks.length, S.active, S.cfg.music, ns ? ns.id : ''].join('|');
   if (!force && key === dlgKey) return; dlgKey = key;
   const D = $('#dlg'); let h = '';
   D.classList.toggle('compact', st === 'focus');
@@ -4411,7 +4433,7 @@ function renderDialog(force){
         <label class="mono" for="taskSel">Missão</label>
         <select id="taskSel">${open.length ? open.map(t => `<option value="${t.id}" ${t.id === S.active ? 'selected' : ''}>${esc(t.name)} · ${t.done}/${t.est}</option>`).join('') : '<option value="">Sem missão (crie na aba Missões)</option>'}</select>
         <label class="mono" for="planIn">Meta</label>
-        <input type="text" id="planIn" maxlength="120" placeholder="O que você vai fazer agora? ex.: questões 1 a 5" value="${esc(S.draft.plan)}" autocomplete="off">
+        <input type="text" id="planIn" maxlength="120" placeholder="${esc(metaHint())}" value="${esc(S.draft.plan)}" autocomplete="off" aria-label="Meta: ${esc(metaHint())}">
         <span class="mono" id="enLbl">Energia</span>
         <div class="en-seg" role="radiogroup" aria-labelledby="enLbl">${[1,2,3].map(v => `<button type="button" role="radio" data-act="energy" data-v="${v}" aria-checked="${S.draft.energy === v}">${energyIcon(v)}<span>${ENERGY[v]}</span></button>`).join('')}</div>
       </div>
@@ -4421,8 +4443,11 @@ function renderDialog(force){
     const verb = t && CATS[t.cat] ? CATS[t.cat].verb : 'meditando';
     const line = T.running ? pick([`Estou ${verb} com você. Um trecho de cada vez.`, 'Respira. Você está indo bem.', 'Se distrair, anota no pergaminho e volta.'], Math.floor(Date.now()/60000)) : 'Pausado. Quando estiver pronto, a gente continua de onde parou.';
     const nx = t && (t.steps || []).find(x => !x.ok);
+    /* sem repetir: se a meta já é o próximo passo, a linha de baixo mostra a missão */
+    const big = plan || (t ? t.name : 'Foque numa coisa só');
+    const small = nx && nx.txt !== big ? 'Próximo passo: ' + nx.txt : (t && t.name !== big ? t.name : line);
     h = `<div class="dl-compact">
-        <p class="dl-cline"><span class="star">*</span><span><b>${esc(plan || (t ? t.name : 'Foque numa coisa só'))}</b><small>${nx ? 'Próximo passo: ' + esc(nx.txt) : esc(line)}</small></span></p>
+        <p class="dl-cline"><span class="star">*</span><span><b>${esc(big)}</b><small>${esc(small)}</small></span></p>
       <div class="dl-actions dl-cact"><button class="btn primary big" data-act="toggle">${T.running ? 'Pausar' : 'Continuar'}</button><button class="btn outline" data-act="distr">Anotar distração</button><button class="btn ${armed ? 'warn' : 'ghost'}" data-act="skip">${armed ? (S.cfg.penalties ? 'Confirmar (−15 de energia)' : 'Confirmar desistência') : 'Desistir'}</button></div>
       </div>
       <div class="dl-row" id="dlDistr" hidden><input type="text" id="dlDistrIn" maxlength="120" placeholder="O que surgiu? Escreva e aperte Enter" aria-label="Distração"><button class="btn sm" data-act="distrSave">Anotar</button></div>`;
@@ -4460,7 +4485,15 @@ function renderStage(){
   $('#etag').innerHTML = T.phase === 'focus' ? `${e.boss ? 'CHEFE · ' : ''}${esc(e.n)}<small>Nv. ${enemyLvl()} · HP <span id="eHP"></span></small>` : (T.phase === 'short' ? 'Casa de chá<small>Recupere energia</small>' : 'Onsen<small>Descanso profundo</small>');
   /* Embaixo do relógio fica a tarefa de agora: o plano da batalha ou a missão ativa. */
   const at = activeTask(), plan = S.cur && S.cur.plan;
-  $('#clockSub').textContent = T.phase === 'focus' ? (T.started ? (T.mini ? 'Só 5 minutos' : '') : (at ? at.name : 'Escreva o plano e comece')) : (T.started ? '' : 'Levante da cadeira');
+  $('#clockSub').textContent = T.phase === 'focus' ? (T.mini && T.started ? 'Só 5 minutos' : '') : (T.started ? '' : 'Levante da cadeira');
+  /* Progresso do dia: uma bolinha por pomodoro da meta (até 12; acima disso, só o número). */
+  const dp = day().pomos, gl = S.cfg.goal, cd = $('#clockDay');
+  if (cd) {
+    const dots = gl <= 12 ? Array.from({ length:gl }, (_, i) => `<i class="${i < dp ? 'on' : (i === dp && T.phase === 'focus' && T.started ? 'now' : '')}"></i>`).join('') : '';
+    cd.innerHTML = `${dots ? `<span class="cd-dots" aria-hidden="true">${dots}</span>` : ''}<span class="cd-n">${dp >= gl ? 'Meta de hoje feita!' : `${dp} de ${gl} hoje`}</span>`;
+    cd.setAttribute('aria-label', `${dp} de ${gl} pomodoros da meta de hoje`);
+    cd.classList.toggle('done', dp >= gl);
+  }
   document.body.classList.toggle('focusing', S.cfg.focusMode && T.phase === 'focus' && T.running);
   updateClock();
 }
