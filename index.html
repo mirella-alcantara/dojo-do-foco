@@ -154,7 +154,7 @@ body[data-view="dojo"] .brand h1,body[data-view="dojo"] .brand .mono{text-shadow
 .dj-ctrl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .dj-ctrl .seg{background:rgba(10,8,25,.66);border-color:rgba(244,240,255,.16)}
 .dj-ctrl .seg button{color:#d8d0f3}
-.dj-ctrl .scene-pick{margin:0;padding:2px}
+.dj-ctrl .scene-pick{display:none}
 .dj-ctrl .scene-pick select{background:transparent;border:0;color:#fff7ea;font-size:14px}
 .dj-ctrl .scene-pick select option{background:#1a1531;color:#f4f0ff}
 .dj-ctrl #realmBtn{background:rgba(10,8,25,.66);color:#fff7ea;border-color:rgba(244,240,255,.25)}
@@ -239,7 +239,6 @@ body.focusing .dj-sheet,body.focusing .dj-more{display:none}
   #view-dojo .dl-form{gap:6px 10px}
   #view-dojo .en-seg{max-width:none}
   #view-dojo .en-seg button{gap:6px;font-size:13px}
-  #view-dojo .dl-hint{display:none}
   #view-dojo .dl-actions .btn{padding:8px 12px;font-size:14px}
   #view-dojo .dl-actions .btn.big{min-width:0;font-size:16px;padding:0 16px;min-height:44px}
   #view-dojo .dl-actions .btn{flex:1 1 auto}
@@ -273,7 +272,25 @@ body.focusing .dj-sheet,body.focusing .dj-more{display:none}
 .chipb[aria-pressed="true"]{border-color:var(--phase);background:color-mix(in srgb,var(--phase) 28%,transparent)}
 .chipb.done{border-color:var(--matcha);color:#cfe9cc;text-decoration:line-through}
 .dl-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.dl-form{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 16px;align-items:center}
+.dl-form{display:flex;flex-direction:column;gap:10px}
+/* missão como título: o seletor perde a caixa e vira texto grande com seta; nome longo quebra em vez de cortar */
+.dl-title .dsel.auto{width:auto;max-width:100%}
+.dlg .dl-title .dsel.auto .dsel-btn{min-height:0;padding:2px 0;border:0;background:none;font-family:var(--px);font-weight:600;font-size:clamp(17px,2vw,21px);line-height:1.2;color:#e6dcff;white-space:normal;align-items:flex-start}
+.dlg .dl-title .dsel.auto .dsel-btn > span:first-child{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+.dlg .dl-title .dsel.auto .dsel-btn:hover{color:#fff}
+.dlg .dl-title .dsel.auto .dsel-btn .dsel-ar{margin-top:.35em;opacity:.75}
+.dl-form #planIn{width:100%}
+/* Energia recolhida */
+.en-wrap{position:relative;margin-left:auto}
+.en-mini{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 12px;border-radius:8px;border:2px solid rgba(244,240,255,.28);background:transparent;color:var(--dlg-ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:border-color .15s,background-color .15s}
+.en-mini:hover{border-color:rgba(244,240,255,.5);background:rgba(244,240,255,.06)}
+.en-mini[aria-expanded="true"]{border-color:var(--phase)}
+.en-mini .en-ico{width:14px;height:14px;color:var(--phase)}
+.en-mini-ar{font-size:11px;opacity:.7}
+.en-pop{position:absolute;right:0;bottom:calc(100% + 8px);z-index:5;display:flex;gap:4px;padding:5px;border-radius:10px;background:var(--dlg);border:2px solid rgba(244,240,255,.3);box-shadow:0 10px 24px rgba(0,0,0,.45);animation:jIn .15s ease-out}
+.en-pop button{display:flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border:0;border-radius:7px;background:transparent;color:#bdb4e0;font:inherit;font-size:14px;font-weight:600;white-space:nowrap;cursor:pointer}
+.en-pop button:hover{color:var(--dlg-ink);background:rgba(244,240,255,.07)}
+.en-pop button[aria-checked="true"]{background:color-mix(in srgb,var(--phase) 30%,transparent);color:var(--dlg-ink);box-shadow:inset 0 0 0 2px var(--phase)}
 .dl-form > .mono{color:#a99fd6}
 .dlg .dl-form input[type=text]{border:2px solid rgba(244,240,255,.3);border-radius:7px;padding:8px 12px;font-size:16px;min-height:40px}
 .dlg .dl-form input[type=text]:focus{border-color:var(--phase);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--phase) 30%,transparent)}
@@ -4413,6 +4430,9 @@ function renderBanner(){
 function fmtDate(k){ const [y, m, d] = k.split('-').map(Number); const s = new Date(y, m-1, d).toLocaleDateString('pt-BR', { weekday:'long', day:'numeric', month:'long' }); return s.charAt(0).toUpperCase() + s.slice(1); }
 /* Próximo passo ainda não feito da missão, e o texto cinza do campo Meta.
    O passo vem no infinitivo ("Reler a aula"), então a frase usa dois-pontos em vez de "terei…". */
+/* fecha a escolha de Energia ao tocar fora ou apertar Esc */
+document.addEventListener('pointerdown', e => { const pop = document.getElementById('enPop'); if (pop && !pop.hidden && !e.target.closest('.en-wrap')) { pop.hidden = true; const t = document.querySelector('#dlg [data-act=enToggle]'); if (t) t.setAttribute('aria-expanded', 'false'); } });
+document.addEventListener('keydown', e => { const pop = document.getElementById('enPop'); if (e.key === 'Escape' && pop && !pop.hidden) { pop.hidden = true; const t = document.querySelector('#dlg [data-act=enToggle]'); if (t) { t.setAttribute('aria-expanded', 'false'); t.focus(); } } });
 const nextStepOf = t => t && (t.steps || []).find(x => !x.ok);
 const lc1 = x => x ? x.charAt(0).toLowerCase() + x.slice(1) : x;
 function metaHint(){ const n = nextStepOf(activeTask()); return n ? `Quando o sino tocar: ${lc1(n.txt)}` : 'Quando o sino tocar, terei…'; }
@@ -4432,15 +4452,16 @@ function renderDialog(force){
   D.classList.toggle('compact', st === 'focus');
   const open = S.tasks.filter(t => !t.fin);
   if (st === 'plan') {
+    /* Antes de começar, só o essencial: a missão como título (com seta para trocar), a meta, Começar e Só 5 minutos.
+       A Energia, opcional, fica recolhida num botão ⚡ que abre as 3 opções. */
+    const enOn = S.draft.energy;
     h = `<div class="dl-form">
-        <label class="mono" for="taskSel">Missão</label>
-        <select id="taskSel">${open.length ? open.map(t => `<option value="${t.id}" ${t.id === S.active ? 'selected' : ''}>${esc(t.name)} · ${t.done}/${t.est}</option>`).join('') : '<option value="">Sem missão (crie na aba Missões)</option>'}</select>
-        <label class="mono" for="planIn">Meta</label>
+        <div class="dl-title"><select id="taskSel" aria-label="Missão">${open.length ? open.map(t => `<option value="${t.id}" ${t.id === S.active ? 'selected' : ''}>${esc(t.name)}</option>`).join('') : '<option value="">Sem missão (crie na aba Missões)</option>'}</select></div>
         <input type="text" id="planIn" maxlength="120" placeholder="${esc(metaHint())}" value="${esc(S.draft.plan)}" autocomplete="off" aria-label="Meta: ${esc(metaHint())}">
-        <span class="mono" id="enLbl">Energia</span>
-        <div class="en-seg" role="radiogroup" aria-labelledby="enLbl">${[1,2,3].map(v => `<button type="button" role="radio" data-act="energy" data-v="${v}" aria-checked="${S.draft.energy === v}">${energyIcon(v)}<span>${ENERGY[v]}</span></button>`).join('')}</div>
       </div>
-      <div class="dl-actions"><button class="btn primary big" data-act="start">Começar batalha<span class="btn-meta">${S.cfg.focus} min</span></button><button class="btn outline" data-act="mini">Só 5 minutos</button><span class="dl-hint">ou aperte Enter na meta</span></div>`;
+      <div class="dl-actions"><button class="btn primary big" data-act="start">Começar batalha<span class="btn-meta">${S.cfg.focus} min</span></button><button class="btn outline" data-act="mini">Só 5 minutos</button>
+        <span class="en-wrap"><button type="button" class="en-mini" data-act="enToggle" aria-expanded="false" aria-controls="enPop" aria-label="Energia: ${enOn ? ENERGY[enOn] : 'não informada'}. Escolher">${enOn ? energyIcon(enOn) : '<span aria-hidden="true">⚡</span>'}<span class="en-mini-t">${enOn ? ENERGY[enOn] : 'Energia'}</span><span class="en-mini-ar" aria-hidden="true">▾</span></button>
+        <div class="en-pop" id="enPop" role="radiogroup" aria-label="Como está sua energia?" hidden>${[1,2,3].map(v => `<button type="button" role="radio" data-act="energy" data-v="${v}" aria-checked="${enOn === v}">${energyIcon(v)}<span>${ENERGY[v]}</span></button>`).join('')}</div></span></div>`;
   } else if (st === 'focus') {
     const t = activeTask(), plan = S.cur && S.cur.plan;
     const verb = t && CATS[t.cat] ? CATS[t.cat].verb : 'meditando';
@@ -5159,7 +5180,8 @@ function wire(){
   D.addEventListener('click', e => {
     const b = e.target.closest('[data-act]'); if (!b) return;
     const a = b.dataset.act;
-    if (a === 'energy') { const v = +b.dataset.v; S.draft.energy = S.draft.energy === v ? null : v; $$('#dlg [data-act=energy]').forEach(x => x.setAttribute('aria-checked', +x.dataset.v === S.draft.energy)); save(); }
+    if (a === 'enToggle') { const pop = $('#enPop'), on = pop.hidden; pop.hidden = !on; b.setAttribute('aria-expanded', on); if (on) (pop.querySelector('[aria-checked=true]') || pop.querySelector('button')).focus(); }
+    if (a === 'energy') { const v = +b.dataset.v; S.draft.energy = S.draft.energy === v ? null : v; save(); renderDialog(true); const t = $('#dlg [data-act=enToggle]'); if (t) t.focus(); }
     if (a === 'start') start();
     if (a === 'mini') startMini();
     if (a === 'toggle') toggle();
@@ -5175,7 +5197,7 @@ function wire(){
     if (a === 'ritual') { const i = +b.dataset.i; if (!S.brk.checked.includes(i)) { S.brk.checked.push(i); addRyo(2); sfx('coin'); renderDialog(true); renderNext(); renderCard(); save(); } }
   });
   D.addEventListener('input', e => { if (e.target.id === 'planIn') { S.draft.plan = e.target.value; } });
-  D.addEventListener('change', e => { if (e.target.id === 'taskSel') { S.active = e.target.value || null; renderMissionCard(); renderStrip(); save(); } if (e.target.id === 'planIn') save(); });
+  D.addEventListener('change', e => { if (e.target.id === 'taskSel') { S.active = e.target.value || null; renderMissionCard(); renderStrip(); save(); const pi = $('#planIn'); if (pi) { const h = metaHint(); pi.placeholder = h; pi.setAttribute('aria-label', 'Meta: ' + h); } } if (e.target.id === 'planIn') save(); });
   D.addEventListener('keydown', e => {
     if (e.key !== 'Enter') return;
     if (e.target.id === 'planIn') { e.preventDefault(); start(); }
