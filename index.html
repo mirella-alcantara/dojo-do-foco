@@ -137,7 +137,7 @@ body.focusing .scene-pick{display:none}
 #view-dojo .dj-stage::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(8,6,20,.5),rgba(8,6,20,0) 26%,rgba(8,6,20,0) 86%,rgba(8,6,20,.35))}
 body[data-view="dojo"] .top-mid{display:none}
 body[data-view="dojo"] .brand h1,body[data-view="dojo"] .brand .mono{text-shadow:0 2px 0 rgba(10,6,25,.8)}
-.dj-hero{position:relative;display:flex;flex-direction:column;gap:0;width:min(100%,1200px,calc((100svh - 432px)*20/9));min-width:min(100%,640px);margin:0 auto}
+.dj-hero{position:relative;display:flex;flex-direction:column;gap:0;width:min(100%,1320px,calc((100svh - 360px)*20/9));min-width:min(100%,640px);margin:0 auto}
 .dj-chip{background:rgba(10,8,25,.66);border:2px solid rgba(244,240,255,.16);border-radius:10px;color:#fff7ea}
 .dj-hud{position:absolute;z-index:2;left:12px;right:12px;top:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
 .dj-me{display:flex;align-items:center;gap:10px;background:rgba(10,8,25,.66);border:2px solid rgba(244,240,255,.16);border-radius:10px;padding:6px 12px;color:#fff7ea;font:inherit;cursor:pointer;text-align:left}
@@ -160,7 +160,7 @@ body[data-view="dojo"] .brand h1,body[data-view="dojo"] .brand .mono{text-shadow
 #view-dojo .clock-ov{position:static;transform:none;width:auto;max-width:min(92vw,760px)}
 /* Placa de vidro lilás atrás do timer: o cenário atrás fica desfocado e o número sempre legível
    (desfoque e fundo translúcido são os recursos mais eficazes para texto sobre fundo cheio). */
-#view-dojo .clock-ov{position:relative;left:auto;top:auto;padding:8px clamp(14px,2vw,24px) 10px;border-radius:20px;
+#view-dojo .clock-ov{position:relative;left:auto;top:auto;padding:10px clamp(16px,2.2vw,28px) 12px;border-radius:22px;
   background:linear-gradient(180deg,rgba(214,196,255,.08),rgba(170,140,255,.03)),rgba(16,11,34,.12);
   -webkit-backdrop-filter:blur(3px) saturate(120%);backdrop-filter:blur(3px) saturate(120%);
   border:1px solid rgba(225,210,255,.30);
@@ -171,7 +171,7 @@ body[data-view="dojo"] .brand h1,body[data-view="dojo"] .brand .mono{text-shadow
 /* placa quase transparente: quem garante a leitura é o próprio número, com contorno escuro e um halo suave atrás */
 #view-dojo .clock-time{-webkit-text-stroke:3px rgba(14,8,34,.6);paint-order:stroke fill;text-shadow:0 3px 0 rgba(14,8,34,.75),0 0 18px rgba(12,6,30,.8),0 0 42px rgba(12,6,30,.55)}
 .clock-bar{display:none}
-#view-dojo .clock-bar{display:block;height:4px;margin:7px auto 0;width:min(78%,240px);border-radius:3px;background:rgba(14,8,34,.45);box-shadow:0 0 0 1px rgba(255,255,255,.12);overflow:hidden}
+#view-dojo .clock-bar{display:block;height:5px;margin:8px auto 0;width:min(78%,280px);border-radius:3px;background:rgba(14,8,34,.45);box-shadow:0 0 0 1px rgba(255,255,255,.12);overflow:hidden}
 #view-dojo .clock-bar i{display:block;height:100%;border-radius:3px;background:#d4c4ff;transition:width .25s linear}
 #view-dojo .clock-sub{color:#efe8ff}
 .clock-day{display:none}
@@ -184,8 +184,8 @@ body[data-view="dojo"] .brand h1,body[data-view="dojo"] .brand .mono{text-shadow
 @media (prefers-reduced-motion:reduce){#view-dojo .cd-dots i.now{animation:none}}
 #view-dojo .cd-n{font-size:12px;font-weight:700;letter-spacing:.06em;color:#e6dcff;text-shadow:0 1px 0 rgba(14,8,34,.9),0 0 8px rgba(14,8,34,.85)}
 #view-dojo .clock-day.done .cd-n{color:#8fd18b}
-#view-dojo .clock-time{font-size:clamp(44px,min(5.6vw,7.6svh),80px)}
-#view-dojo .clock-label{font-size:clamp(11px,1.1vw,14px)}
+#view-dojo .clock-time{font-size:clamp(52px,min(6.6vw,9.4svh),100px)}
+#view-dojo .clock-label{font-size:clamp(12px,1.2vw,15px)}
 #view-dojo .clock-sub{font-size:clamp(13px,1.2vw,15px);font-weight:700;margin-top:4px;overflow-wrap:anywhere}
 #view-dojo .clock-sub:empty{display:none}
 #view-dojo .etag{padding:4px 12px;text-align:center}
@@ -222,7 +222,7 @@ body.focusing .dj-sheet,body.focusing .dj-more{display:none}
   .dj-hero{gap:10px}
   .dj-center{gap:4px;padding-top:0}
   #view-dojo .etag{display:none}
-  #view-dojo .clock-time{font-size:44px}
+  #view-dojo .clock-time{font-size:50px}
   #view-dojo .clock-ov{padding:6px 14px 8px;border-radius:16px}
   #view-dojo .clock-bar{margin-top:7px}
   #view-dojo .clock-day{margin-top:6px;gap:6px}
@@ -284,11 +284,15 @@ body.focusing .dj-sheet,body.focusing .dj-more{display:none}
 .dl-form #planIn{width:100%}
 /* Energia recolhida */
 .en-wrap{position:relative;margin-left:auto}
-.en-mini{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 12px;border-radius:8px;border:2px solid rgba(244,240,255,.28);background:transparent;color:var(--dlg-ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:border-color .15s,background-color .15s}
+.en-mini{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:4px 12px 4px 10px;border-radius:9px;border:2px solid rgba(244,240,255,.34);background:rgba(244,240,255,.06);text-align:left;color:var(--dlg-ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:border-color .15s,background-color .15s}
 .en-mini:hover{border-color:rgba(244,240,255,.5);background:rgba(244,240,255,.06)}
 .en-mini[aria-expanded="true"]{border-color:var(--phase)}
-.en-mini .en-ico{width:14px;height:14px;color:var(--phase)}
-.en-mini-ar{font-size:11px;opacity:.7}
+.en-mini .en-ico,.en-mini-z{width:18px;height:18px;color:var(--phase);font-size:16px;line-height:1}
+.en-mini-tx{display:flex;flex-direction:column;line-height:1.15}
+.en-mini-k{font-family:var(--num);font-size:13px;font-weight:400;letter-spacing:.08em;text-transform:uppercase;color:#a99fd6}
+.en-mini-t{font-size:14px}
+.en-mini-ar{font-size:12px;opacity:.85;margin-left:2px;transition:transform .15s}
+.en-mini[aria-expanded="true"] .en-mini-ar{transform:rotate(180deg)}
 .en-pop{position:absolute;right:0;bottom:calc(100% + 8px);z-index:5;display:flex;gap:4px;padding:5px;border-radius:10px;background:var(--dlg);border:2px solid rgba(244,240,255,.3);box-shadow:0 10px 24px rgba(0,0,0,.45);animation:jIn .15s ease-out}
 .en-pop button{display:flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border:0;border-radius:7px;background:transparent;color:#bdb4e0;font:inherit;font-size:14px;font-weight:600;white-space:nowrap;cursor:pointer}
 .en-pop button:hover{color:var(--dlg-ink);background:rgba(244,240,255,.07)}
@@ -4462,7 +4466,7 @@ function renderDialog(force){
         <input type="text" id="planIn" maxlength="120" placeholder="${esc(metaHint())}" value="${esc(S.draft.plan)}" autocomplete="off" aria-label="Meta: ${esc(metaHint())}">
       </div>
       <div class="dl-actions"><button class="btn primary big" data-act="start">Começar batalha<span class="btn-meta">${S.cfg.focus} min</span></button><button class="btn outline" data-act="mini">Só 5 minutos</button>
-        <span class="en-wrap"><button type="button" class="en-mini" data-act="enToggle" aria-expanded="false" aria-controls="enPop" aria-label="Energia: ${enOn ? ENERGY[enOn] : 'não informada'}. Escolher">${enOn ? energyIcon(enOn) : '<span aria-hidden="true">⚡</span>'}<span class="en-mini-t">${enOn ? ENERGY[enOn] : 'Energia'}</span><span class="en-mini-ar" aria-hidden="true">▾</span></button>
+        <span class="en-wrap"><button type="button" class="en-mini" data-act="enToggle" aria-expanded="false" aria-controls="enPop" aria-label="Sua energia agora: ${enOn ? ENERGY[enOn] : 'não informada'}. Toque para escolher" title="Como está sua energia agora? Toque para escolher">${enOn ? energyIcon(enOn) : '<span class="en-mini-z" aria-hidden="true">⚡</span>'}<span class="en-mini-tx"><span class="en-mini-k">Sua energia</span><span class="en-mini-t">${enOn ? ENERGY[enOn] : 'Escolher'}</span></span><span class="en-mini-ar" aria-hidden="true">▾</span></button>
         <div class="en-pop" id="enPop" role="radiogroup" aria-label="Como está sua energia?" hidden>${[1,2,3].map(v => `<button type="button" role="radio" data-act="energy" data-v="${v}" aria-checked="${enOn === v}">${energyIcon(v)}<span>${ENERGY[v]}</span></button>`).join('')}</div></span></div>`;
   } else if (st === 'focus') {
     const t = activeTask(), plan = S.cur && S.cur.plan;
@@ -5176,6 +5180,8 @@ function toggleStep(taskId, stepId, ok){
 function wire(){
   $$('[data-ico]').forEach(el => el.innerHTML = icon(el.dataset.ico));
   document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) { e.preventDefault(); if (b.dataset.jtab) jTab = b.dataset.jtab; go(b.dataset.go); } });
+  /* "Missão, pergaminho e personagem" rola suave até o painel; o #djSheet no endereço era lido como troca de aba e voltava ao topo. */
+  $('#djMore').addEventListener('click', e => { e.preventDefault(); const sh = $('#djSheet'); if (sh) sh.scrollIntoView({ behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block:'start' }); });
   window.addEventListener('hashchange', () => { const v = location.hash.slice(1); if (v && v !== S.view) go(v); });
   $('#seg').addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.disabled && b.dataset.phase !== S.timer.phase) { S.pendingReview = null; setPhase(b.dataset.phase); } });
   const D = $('#dlg');
