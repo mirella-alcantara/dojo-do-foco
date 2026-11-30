@@ -126,23 +126,20 @@ body.focusing .scene-pick{display:none}
 .tbar{position:absolute;left:0;right:0;bottom:0;height:6px;background:rgba(10,8,25,.5)}
 .tbar i{display:block;height:100%;background:var(--phase);transition:width .3s linear;box-shadow:0 0 10px var(--phase)}
 
-/* Início em tela cheia: a cena é o fundo fixo; HUD, relógio e diálogo ficam por cima,
-   e o resto (missão, pergaminho, personagem) sobe por cima da cena quando a pessoa rola. */
+/* Início: a cena fica num quadro no meio do céu das outras abas, com a proporção do próprio desenho
+   (sem cortar no computador). HUD e relógio ficam dentro do quadro; o diálogo vem logo abaixo, encostando na borda. */
 .top,.banner{position:relative;z-index:2}
 #view-dojo{position:relative;z-index:1}
-#view-dojo::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#0b0a1a,#140f26)}
-#view-dojo .dj-stage{position:fixed;left:0;right:0;top:0;height:var(--djsh,62svh);z-index:0;border:0;border-radius:0;pointer-events:none;background:#0b0a1a}
+.dj-frame{position:relative;width:100%;aspect-ratio:20/9;border-radius:18px;overflow:hidden;
+  border:2px solid color-mix(in srgb,var(--violet) 40%,var(--line));box-shadow:0 18px 50px -18px rgba(0,0,0,.7),0 0 0 6px color-mix(in srgb,var(--bg) 55%,transparent);background:#0b0a1a;isolation:isolate}
+#view-dojo .dj-stage{position:absolute;inset:0;z-index:0;border:0;border-radius:0;pointer-events:none;background:#0b0a1a}
 #view-dojo .dj-stage #scene{width:100%;height:100%;aspect-ratio:auto!important;object-fit:cover;object-position:50% 100%}
-/* Tela em pé (celular): o corte mostra só o meio da cena e deixava a personagem de fora. O enquadramento vai para a esquerda,
-   onde fica a mesa dela; ela é quem estuda junto com você. */
-@media (max-aspect-ratio:3/4){#view-dojo .dj-stage #scene{object-position:24% 100%}}
-#view-dojo .dj-stage::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(8,6,20,.55),rgba(8,6,20,0) 24%,rgba(8,6,20,0) 82%,rgba(11,10,26,.9))}
+#view-dojo .dj-stage::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(8,6,20,.5),rgba(8,6,20,0) 26%,rgba(8,6,20,0) 86%,rgba(8,6,20,.35))}
 body[data-view="dojo"] .top-mid{display:none}
 body[data-view="dojo"] .brand h1,body[data-view="dojo"] .brand .mono{text-shadow:0 2px 0 rgba(10,6,25,.8)}
-.dj-hero{position:relative;min-height:var(--djh,calc(100svh - 160px));display:flex;flex-direction:column;justify-content:space-between;gap:14px;pointer-events:none}
-.dj-hero > *{pointer-events:auto}
+.dj-hero{position:relative;display:flex;flex-direction:column;gap:0;width:min(100%,1200px,calc((100svh - 432px)*20/9));min-width:min(100%,640px);margin:0 auto}
 .dj-chip{background:rgba(10,8,25,.66);border:2px solid rgba(244,240,255,.16);border-radius:10px;color:#fff7ea}
-.dj-hud{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.dj-hud{position:absolute;z-index:2;left:12px;right:12px;top:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
 .dj-me{display:flex;align-items:center;gap:10px;background:rgba(10,8,25,.66);border:2px solid rgba(244,240,255,.16);border-radius:10px;padding:6px 12px;color:#fff7ea;font:inherit;cursor:pointer;text-align:left}
 .dj-me:hover{border-color:rgba(244,240,255,.4)}
 .dj-me b{font-family:var(--px);font-size:15px;font-weight:600;white-space:nowrap;max-width:140px;overflow:hidden;text-overflow:ellipsis}
@@ -158,12 +155,12 @@ body[data-view="dojo"] .brand h1,body[data-view="dojo"] .brand .mono{text-shadow
 .dj-ctrl .scene-pick select{background:transparent;border:0;color:#fff7ea;font-size:14px}
 .dj-ctrl .scene-pick select option{background:#1a1531;color:#f4f0ff}
 .dj-ctrl #realmBtn{background:rgba(10,8,25,.66);color:#fff7ea;border-color:rgba(244,240,255,.25)}
-.dj-center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;padding-top:clamp(0px,3vh,40px);text-align:center;pointer-events:none}
+.dj-center{position:absolute;z-index:1;left:0;right:0;top:clamp(52px,12%,78px);display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;pointer-events:none}
 .dj-center > *{pointer-events:auto}
 #view-dojo .clock-ov{position:static;transform:none;width:auto;max-width:min(92vw,760px)}
 /* Placa de vidro lilás atrás do timer: o cenário atrás fica desfocado e o número sempre legível
    (desfoque e fundo translúcido são os recursos mais eficazes para texto sobre fundo cheio). */
-#view-dojo .clock-ov{position:relative;left:auto;top:auto;padding:12px clamp(18px,3vw,34px) 14px;border-radius:26px;
+#view-dojo .clock-ov{position:relative;left:auto;top:auto;padding:8px clamp(14px,2vw,24px) 10px;border-radius:20px;
   background:linear-gradient(180deg,rgba(214,196,255,.08),rgba(170,140,255,.03)),rgba(16,11,34,.12);
   -webkit-backdrop-filter:blur(3px) saturate(120%);backdrop-filter:blur(3px) saturate(120%);
   border:1px solid rgba(225,210,255,.30);
@@ -174,11 +171,11 @@ body[data-view="dojo"] .brand h1,body[data-view="dojo"] .brand .mono{text-shadow
 /* placa quase transparente: quem garante a leitura é o próprio número, com contorno escuro e um halo suave atrás */
 #view-dojo .clock-time{-webkit-text-stroke:3px rgba(14,8,34,.6);paint-order:stroke fill;text-shadow:0 3px 0 rgba(14,8,34,.75),0 0 18px rgba(12,6,30,.8),0 0 42px rgba(12,6,30,.55)}
 .clock-bar{display:none}
-#view-dojo .clock-bar{display:block;height:5px;margin:10px auto 0;width:min(78%,320px);border-radius:3px;background:rgba(14,8,34,.45);box-shadow:0 0 0 1px rgba(255,255,255,.12);overflow:hidden}
+#view-dojo .clock-bar{display:block;height:4px;margin:7px auto 0;width:min(78%,240px);border-radius:3px;background:rgba(14,8,34,.45);box-shadow:0 0 0 1px rgba(255,255,255,.12);overflow:hidden}
 #view-dojo .clock-bar i{display:block;height:100%;border-radius:3px;background:#d4c4ff;transition:width .25s linear}
 #view-dojo .clock-sub{color:#efe8ff}
 .clock-day{display:none}
-#view-dojo .clock-day{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:9px;flex-wrap:wrap}
+#view-dojo .clock-day{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:6px;flex-wrap:wrap}
 #view-dojo .cd-dots{display:inline-flex;gap:5px}
 #view-dojo .cd-dots i{width:9px;height:9px;border-radius:50%;background:rgba(14,8,34,.5);box-shadow:inset 0 0 0 1px rgba(255,255,255,.28)}
 #view-dojo .cd-dots i.on{background:#d4c4ff;box-shadow:0 0 6px rgba(212,196,255,.7)}
@@ -187,19 +184,19 @@ body[data-view="dojo"] .brand h1,body[data-view="dojo"] .brand .mono{text-shadow
 @media (prefers-reduced-motion:reduce){#view-dojo .cd-dots i.now{animation:none}}
 #view-dojo .cd-n{font-size:12px;font-weight:700;letter-spacing:.06em;color:#e6dcff;text-shadow:0 1px 0 rgba(14,8,34,.9),0 0 8px rgba(14,8,34,.85)}
 #view-dojo .clock-day.done .cd-n{color:#8fd18b}
-#view-dojo .clock-time{font-size:clamp(72px,14vw,148px)}
-#view-dojo .clock-label{font-size:clamp(13px,1.6vw,18px)}
-#view-dojo .clock-sub{font-size:clamp(14px,1.7vw,18px);font-weight:700;margin-top:6px;overflow-wrap:anywhere}
+#view-dojo .clock-time{font-size:clamp(44px,min(5.6vw,7.6svh),80px)}
+#view-dojo .clock-label{font-size:clamp(11px,1.1vw,14px)}
+#view-dojo .clock-sub{font-size:clamp(13px,1.2vw,15px);font-weight:700;margin-top:4px;overflow-wrap:anywhere}
 #view-dojo .clock-sub:empty{display:none}
 #view-dojo .etag{padding:4px 12px;text-align:center}
 #view-dojo .etag:empty{display:none}
 #view-dojo .etag small{color:#cfc6ee}
-#view-dojo .lanterns{padding:6px 10px}
-.dj-bottom{width:100%;max-width:820px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
-#view-dojo .tbar{position:relative;height:6px;border-radius:3px;overflow:hidden;background:rgba(10,8,25,.6)}
+#view-dojo .lanterns{display:none} /* o relógio já diz "Foco · 1 de 4"; as lanternas caíam em cima da personagem */
+.dj-bottom{position:relative;z-index:2;width:min(calc(100% - 24px),820px);margin:8px auto 0;display:flex;flex-direction:column;gap:10px}
+#view-dojo .tbar{display:none} /* o tempo já aparece na barrinha dentro do relógio */
 .dj-more{align-self:center;display:inline-flex;gap:6px;align-items:center;padding:4px 12px;border-radius:999px;background:rgba(10,8,25,.66);color:#d8d0f3;font-size:14px;text-decoration:none}
 .dj-more:hover{color:#fff}
-.dj-sheet{position:relative;margin-top:28px;scroll-margin-top:16px;background:color-mix(in srgb,var(--bg) 90%,transparent);border:2px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:18px;box-shadow:0 -12px 40px rgba(0,0,0,.35)}
+.dj-sheet{position:relative;margin-top:22px;scroll-margin-top:16px;background:color-mix(in srgb,var(--bg) 90%,transparent);border:2px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:18px;box-shadow:0 -12px 40px rgba(0,0,0,.35)}
 @supports (backdrop-filter:blur(4px)){.dj-sheet{backdrop-filter:blur(8px);background:color-mix(in srgb,var(--bg) 80%,transparent)}}
 .dj-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 290px;gap:18px;align-items:start}
 .dj-grid > .card{display:flex;flex-direction:column}
@@ -209,7 +206,12 @@ body.focusing .dj-sheet,body.focusing .dj-more{display:none}
 @media (max-width:640px){
   body[data-view="dojo"] #wxPill,body[data-view="dojo"] #clockPill{display:none}
   .dj-ctrl .scene-pick,.dj-ctrl #realmBtn{display:none}
-  .dj-hud{flex-direction:column;align-items:stretch}
+  .dj-hud{position:static;flex-direction:column;align-items:stretch;margin-bottom:10px}
+  .dj-hero{width:100%;min-width:0}
+  .dj-frame{aspect-ratio:4/3;border-radius:14px;box-shadow:0 14px 34px -16px rgba(0,0,0,.7)}
+  #view-dojo .dj-stage #scene{object-position:24% 100%}
+  .dj-center{top:10px}
+  .dj-bottom{width:100%;margin-top:0}
   .dj-me{justify-content:space-between}
   .dj-ctrl{justify-content:stretch}.dj-ctrl .seg{flex:1}.dj-ctrl .seg button{flex:1}
   .dj-sheet{padding:12px;margin-left:-4px;margin-right:-4px}
@@ -220,8 +222,8 @@ body.focusing .dj-sheet,body.focusing .dj-more{display:none}
   .dj-hero{gap:10px}
   .dj-center{gap:4px;padding-top:0}
   #view-dojo .etag{display:none}
-  #view-dojo .clock-time{font-size:56px}
-  #view-dojo .clock-ov{padding:8px 18px 10px;border-radius:20px}
+  #view-dojo .clock-time{font-size:44px}
+  #view-dojo .clock-ov{padding:6px 14px 8px;border-radius:16px}
   #view-dojo .clock-bar{margin-top:7px}
   #view-dojo .clock-day{margin-top:6px;gap:6px}
   #view-dojo .cd-dots{gap:4px}
@@ -1096,11 +1098,7 @@ p,.small,.quote,.dl-sub,.next-sub{text-wrap:pretty}
   <main>
     <!-- DOJO -->
     <section class="view" id="view-dojo">
-      <!-- A cena fica presa ao fundo da tela; o conteúdo rola por cima dela. -->
-      <div class="stage dj-stage" aria-hidden="true">
-        <canvas id="scene" width="320" height="180"></canvas>
-      </div>
-
+      <!-- A cena fica num quadro no meio do céu (o mesmo fundo das outras abas); o diálogo vem logo abaixo dela. -->
       <div class="dj-hero" id="djHero">
         <div class="dj-hud">
           <button type="button" class="dj-me" id="djMe" data-go="perfil" title="Ver perfil"></button>
@@ -1112,20 +1110,24 @@ p,.small,.quote,.dl-sub,.next-sub{text-wrap:pretty}
             </div>
             <label class="scene-pick dj-chip"><span class="sr-only">Reino</span><select id="sceneSel" aria-label="Reino"></select></label>
             <button class="btn sm outline" id="realmBtn" type="button" title="Ver o reino em 3D, sem distrações">🌄 3D</button>
-
           </div>
         </div>
 
-        <div class="dj-center">
-          <div class="etag dj-chip" id="etag"></div>
-          <div class="ov clock-ov" aria-live="off">
-            <div class="clock-label" id="clockLabel"></div>
-            <div class="clock-time" id="clockTime">25:00</div>
-            <div class="clock-bar" aria-hidden="true"><i id="cbar"></i></div>
-            <div class="clock-day" id="clockDay" role="img"></div>
-            <div class="clock-sub" id="clockSub"></div>
+        <div class="dj-frame" id="djFrame">
+          <div class="stage dj-stage" aria-hidden="true">
+            <canvas id="scene" width="320" height="180"></canvas>
           </div>
-          <div class="lanterns dj-chip" id="lanterns" title="Ciclo até a pausa longa"></div>
+          <div class="dj-center">
+            <div class="etag dj-chip" id="etag"></div>
+            <div class="ov clock-ov" aria-live="off">
+              <div class="clock-label" id="clockLabel"></div>
+              <div class="clock-time" id="clockTime">25:00</div>
+              <div class="clock-bar" aria-hidden="true"><i id="cbar"></i></div>
+              <div class="clock-day" id="clockDay" role="img"></div>
+              <div class="clock-sub" id="clockSub"></div>
+            </div>
+            <div class="lanterns dj-chip" id="lanterns" title="Ciclo até a pausa longa"></div>
+          </div>
         </div>
 
         <div class="dj-bottom">
