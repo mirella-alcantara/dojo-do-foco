@@ -752,13 +752,16 @@ dl.terms dd{margin:0;color:var(--muted)}
 .g-loop li:nth-child(2) .g-ico{animation-delay:.3s}.g-loop li:nth-child(3) .g-ico{animation-delay:.6s}.g-loop li:nth-child(4) .g-ico{animation-delay:.9s}.g-loop li:nth-child(5) .g-ico{animation-delay:1.2s}
 @keyframes gBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 .g-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.g-steps li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:start;padding:14px;border-radius:12px;background:var(--panel2);border-left:4px solid var(--c);position:relative;transition:transform .15s,box-shadow .15s}
-.g-steps li:hover{transform:translateY(-2px);box-shadow:0 6px 18px -10px var(--c)}
-.g-steps .g-n{position:absolute;top:10px;right:12px;font-family:var(--num);font-size:22px;line-height:1;color:color-mix(in srgb,var(--c) 70%,transparent)}
-.g-steps .g-ico{grid-row:1 / span 2;width:44px;height:44px;display:grid;place-items:center;font-size:24px;border-radius:12px;background:color-mix(in srgb,var(--c) 18%,transparent);animation:none}
+.g-steps li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:start;padding:14px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);position:relative;transition:transform .18s,box-shadow .18s,border-color .18s}
+.g-steps li:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--c) 70%,transparent);box-shadow:0 8px 22px -12px var(--c)}
+.g-steps li:hover .g-n{color:var(--c)}
+.g-steps li:hover .g-ico{background:color-mix(in srgb,var(--c) 18%,transparent)}
+.g-steps li:hover .g-tip{color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent)}
+.g-steps .g-n{position:absolute;top:10px;right:12px;font-family:var(--num);font-size:22px;line-height:1;color:var(--faint);transition:color .18s}
+.g-steps .g-ico{grid-row:1 / span 2;width:44px;height:44px;display:grid;place-items:center;font-size:24px;border-radius:12px;background:color-mix(in srgb,var(--ink) 6%,transparent);animation:none;transition:background-color .18s}
 .g-steps b{display:block;font-family:var(--px);font-size:15px;padding-right:22px}
 .g-steps p{margin:2px 0 8px;font-size:14px;color:var(--ink);opacity:.85;line-height:1.4}
-.g-tip{display:inline-block;font-size:12px;line-height:1.35;color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent);border-radius:6px;padding:4px 8px}
+.g-tip{display:inline-block;font-size:12px;line-height:1.35;color:var(--muted);background:color-mix(in srgb,var(--ink) 5%,transparent);border-radius:6px;padding:4px 8px;transition:color .18s,background-color .18s}
 .g-terms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .g-term{display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:12px;background:var(--panel2);border:2px solid color-mix(in srgb,var(--c) 30%,transparent)}
 .g-term-h{display:flex;align-items:center;gap:10px}
@@ -773,7 +776,11 @@ dl.terms dd{margin:0;color:var(--muted)}
 .g-end > span{font-size:22px}
 .g-end p{flex:1 1 220px;margin:0;font-size:14px;color:var(--muted)}
 .g-end p b{color:var(--ink)}
-.tog-ico{flex:none;width:34px;height:34px;display:grid;place-items:center;border-radius:9px;background:color-mix(in srgb,var(--violet) 14%,transparent);font-size:17px}
+.tog-ico{flex:none;width:34px;height:34px;display:grid;place-items:center;border-radius:9px;background:color-mix(in srgb,var(--violet) 14%,transparent);color:#cdbcff}
+.sym{width:18px;height:18px;flex:none;display:block}
+.j-segs button .sym{width:16px;height:16px}
+[data-sym]{display:inline-flex}
+#realmBtn .sym,.j-wx-geo .sym{width:15px;height:15px}
 .tog > div{flex:1 1 auto}
 .tog.off{opacity:.55;cursor:default}
 /* Som: três blocos, cada um com três escolhas */
@@ -852,7 +859,7 @@ dl.terms dd{margin:0;color:var(--muted)}
   .j-wx{grid-template-columns:repeat(3,minmax(0,1fr))}
   .j-wx button{font-size:12px;padding:6px 4px}
 }
-@media (prefers-reduced-motion:reduce){.g-ico,.danger-i{animation:none}}
+@media (prefers-reduced-motion:reduce){.g-ico,.danger-i{animation:none}.g-steps li:hover{transform:none}}
 
 /* Mini timer: botão no dojo */
 #pipBtn{background:rgba(10,8,25,.66);color:#fff7ea;border-color:rgba(244,240,255,.25)}
@@ -1141,7 +1148,7 @@ p,.small,.quote,.dl-sub,.next-sub{text-wrap:pretty}
               <button data-phase="long">Onsen</button>
             </div>
             <label class="scene-pick dj-chip"><span class="sr-only">Reino</span><select id="sceneSel" aria-label="Reino"></select></label>
-            <button class="btn sm outline" id="realmBtn" type="button" title="Ver o reino em 3D, sem distrações">🌄 3D</button>
+            <button class="btn sm outline" id="realmBtn" type="button" title="Ver o reino em 3D, sem distrações"><span data-sym="mountain"></span>3D</button>
           </div>
         </div>
 
@@ -1395,9 +1402,9 @@ p,.small,.quote,.dl-sub,.next-sub{text-wrap:pretty}
           <div class="card j-panel" role="tabpanel" id="jp-foco" aria-labelledby="jt-foco" hidden>
             <p class="j-lead">Como o jogo te ajuda a ficar na tarefa.</p>
             <div class="j-list">
-              <label class="tog"><span class="tog-ico" aria-hidden="true">🎯</span><div><b>Modo foco</b><span>Na batalha, só a cena, o timer e o seu plano.</span></div><input type="checkbox" role="switch" id="cfg-focusMode"></label>
-              <label class="tog"><span class="tog-ico" aria-hidden="true">🔁</span><div><b>Seguir sozinho</b><span>A próxima fase começa sem precisar tocar.</span></div><input type="checkbox" role="switch" id="cfg-auto"></label>
-              <label class="tog"><span class="tog-ico" aria-hidden="true">⚡</span><div><b>Penalidades</b><span>Desistir ou pular a pausa custa energia.</span></div><input type="checkbox" role="switch" id="cfg-penalties"></label>
+              <label class="tog"><span class="tog-ico" data-sym="target"></span><div><b>Modo foco</b><span>Na batalha, só a cena, o timer e o seu plano.</span></div><input type="checkbox" role="switch" id="cfg-focusMode"></label>
+              <label class="tog"><span class="tog-ico" data-sym="repeat"></span><div><b>Seguir sozinho</b><span>A próxima fase começa sem precisar tocar.</span></div><input type="checkbox" role="switch" id="cfg-auto"></label>
+              <label class="tog"><span class="tog-ico" data-sym="bolt"></span><div><b>Penalidades</b><span>Desistir ou pular a pausa custa energia.</span></div><input type="checkbox" role="switch" id="cfg-penalties"></label>
             </div>
           </div>
 
@@ -1443,10 +1450,10 @@ p,.small,.quote,.dl-sub,.next-sub{text-wrap:pretty}
               <div class="j-sub">
                 <h4>Hora do dia</h4>
                 <div class="j-chips j-segs" id="skyOpts">
-                  <button type="button" data-sky="auto"><span aria-hidden="true">🕒</span>Automático</button>
-                  <button type="button" data-sky="dia"><span aria-hidden="true">☀️</span>Dia</button>
-                  <button type="button" data-sky="por"><span aria-hidden="true">🌇</span>Pôr do sol</button>
-                  <button type="button" data-sky="noite"><span aria-hidden="true">🌙</span>Noite</button>
+                  <button type="button" data-sky="auto"><span data-sym="clock"></span>Automático</button>
+                  <button type="button" data-sky="dia"><span data-sym="sun"></span>Dia</button>
+                  <button type="button" data-sky="por"><span data-sym="sunset"></span>Pôr do sol</button>
+                  <button type="button" data-sky="noite"><span data-sym="moon"></span>Noite</button>
                 </div>
               </div>
               <div class="j-sub">
@@ -1457,7 +1464,7 @@ p,.small,.quote,.dl-sub,.next-sub{text-wrap:pretty}
                     <input type="text" id="wxCity" class="j-wx-in" maxlength="60" placeholder="Sua cidade" aria-label="Cidade">
                     <button class="btn sm primary j-wx-bu" id="wxFetch" type="button">Buscar</button>
                     <label class="j-wx-au"><input type="checkbox" role="switch" id="wxAuto"><span>A cada hora</span></label>
-                    <button class="btn sm j-wx-geo" id="wxGeo" type="button" hidden><span aria-hidden="true">📍</span>Sua localização</button>
+                    <button class="btn sm j-wx-geo" id="wxGeo" type="button" hidden><span data-sym="pin"></span>Sua localização</button>
                   </div>
                   <p class="wx-status" id="wxStatus" aria-live="polite"></p>
                 </div>
@@ -1465,7 +1472,7 @@ p,.small,.quote,.dl-sub,.next-sub{text-wrap:pretty}
             </div>
             <div class="j-group">
               <h3>Desempenho</h3>
-              <label class="tog"><span class="tog-ico" aria-hidden="true">🌄</span><div><b>Paisagem 3D</b><span>Mais bonita, mais pesada.</span></div><input type="checkbox" role="switch" id="cfg-bg3d"></label>
+              <label class="tog"><span class="tog-ico" data-sym="mountain"></span><div><b>Paisagem 3D</b><span>Mais bonita, mais pesada.</span></div><input type="checkbox" role="switch" id="cfg-bg3d"></label>
             </div>
           </div>
 
@@ -1586,6 +1593,27 @@ const ICONS = {
   trophy:['############','#.########.#','#.########.#','.##########.','..########..','...######...','....####....','.....##.....','.....##.....','....####....','...######...','..########..']
 };
 const ICON_SVG = {};
+/* Símbolos de traço para os ajustes (no lugar de emoji): herdam a cor do texto e ficam iguais em todo aparelho. */
+const SYM = {
+  target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/>',
+  repeat:'<path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
+  bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  sunset:'<path d="M3 18h18M6 21h12"/><path d="M7 18a5 5 0 0 1 10 0"/><path d="M12 6v3M4.6 10.6l1.8 1.3M19.4 10.6l-1.8 1.3"/>',
+  moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+  auto:'<circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',
+  cloud:'<path d="M7 18h10a4 4 0 0 0 .4-8 6 6 0 0 0-11.6 1.3A3.5 3.5 0 0 0 7 18z"/>',
+  partly:'<path d="M8 3v1.5M3.5 7.5H2M4.6 4.6l1 1M12.4 4.6l-1 1"/><path d="M5.2 10.5A3.5 3.5 0 0 1 11 7"/><path d="M9 20h8a3.5 3.5 0 0 0 .3-7 5 5 0 0 0-9.6 1.2A3 3 0 0 0 9 20z"/>',
+  fog:'<path d="M4 9h16M2 13h20M5 17h14"/>',
+  drizzle:'<path d="M7 15h10a4 4 0 0 0 .4-8 6 6 0 0 0-11.6 1.3A3.5 3.5 0 0 0 7 15z"/><path d="M9 19v1M13 18v1M17 19v1"/>',
+  rain:'<path d="M7 14h10a4 4 0 0 0 .4-8 6 6 0 0 0-11.6 1.3A3.5 3.5 0 0 0 7 14z"/><path d="M8 17l-1 3M12 17l-1 3M16 17l-1 3"/>',
+  storm:'<path d="M7 14h10a4 4 0 0 0 .4-8 6 6 0 0 0-11.6 1.3A3.5 3.5 0 0 0 7 14z"/><path d="M12 15l-2 4h4l-2 4"/>',
+  snow:'<path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"/><path d="M9.5 3.5 12 5l2.5-1.5M9.5 20.5 12 19l2.5 1.5"/>',
+  pin:'<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+  mountain:'<path d="M3 20 9.5 9l4 6.5L16 12l5 8z"/><circle cx="17" cy="6" r="1.6"/>'
+};
+function sym(n){ return SYM[n] ? `<svg class="sym" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SYM[n]}</svg>` : ''; }
 function icon(name){
   if (ICON_SVG[name]) return ICON_SVG[name];
   const m = ICONS[name]; let r = '';
@@ -2192,6 +2220,11 @@ function checkDay(){
   if (S.lastDate && S.lastDate !== k) {
     const prev = S.days[S.lastDate];
     if (prev && (prev.pomos > 0 || prev.sessions.length)) { S.pendingSummary = S.lastDate; renderBanner(); }
+    /* Dia novo: o resumo do dia anterior já guardou o que foi feito (cada batalha leva o nome da missão),
+       então as missões concluídas saem da lista. As concluídas hoje ficam até amanhã. */
+    const fk = t => t.finAt ? dayKey(new Date(t.finAt)) : null;
+    const gone = S.tasks.filter(t => t.fin && fk(t) !== k).length;
+    if (gone) { S.tasks = S.tasks.filter(t => !t.fin || fk(t) === k); addLog(`Dia novo: ${gone} ${gone === 1 ? 'missão concluída saiu' : 'missões concluídas saíram'} da lista.`); }
   }
   S.lastDate = k; day();
   const keys = Object.keys(S.days).sort(); while (keys.length > 120) delete S.days[keys.shift()];
@@ -5027,8 +5060,8 @@ function renderJogo(){
   const wc = $('#wxCity'); if (document.activeElement !== wc) wc.value = S.wx.city || '';
   $('#wxAuto').checked = !!S.wx.auto;
   $('#wxStatus').textContent = S.wx.status || 'Diga sua cidade e o céu segue o tempo de verdade.';
-  const WXI = { limpo:'☀️', parcial:'⛅', nublado:'☁️', neblina:'🌫️', garoa:'🌦️', chuva:'🌧️', tempestade:'⛈️', neve:'❄️' };
-  $('#wxOpts').innerHTML = `<button type="button" data-wx="auto" aria-pressed="${auto}"><span aria-hidden="true">🛰️</span>Automático</button>` + Object.entries(WX).map(([k, v]) => `<button type="button" data-wx="${k}" aria-pressed="${!auto && S.wx.manual === k}"><span aria-hidden="true">${WXI[k] || ''}</span>${v.n}</button>`).join('');
+  const WXI = { limpo:'sun', parcial:'partly', nublado:'cloud', neblina:'fog', garoa:'drizzle', chuva:'rain', tempestade:'storm', neve:'snow' };
+  $('#wxOpts').innerHTML = `<button type="button" data-wx="auto" aria-pressed="${auto}">${sym('auto')}Automático</button>` + Object.entries(WX).map(([k, v]) => `<button type="button" data-wx="${k}" aria-pressed="${!auto && S.wx.manual === k}">${sym(WXI[k])}${v.n}</button>`).join('');
 }
 let sumDay = null, sumKeys = [], dayListOpen = false, dayActiveK = null;
 function renderResumo(){
@@ -5241,6 +5274,7 @@ function toggleStep(taskId, stepId, ok){
 }
 function wire(){
   $$('[data-ico]').forEach(el => el.innerHTML = icon(el.dataset.ico));
+  $$('[data-sym]').forEach(el => { el.innerHTML = sym(el.dataset.sym); el.setAttribute('aria-hidden', 'true'); });
   document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) { e.preventDefault(); if (b.dataset.jtab) jTab = b.dataset.jtab; go(b.dataset.go); } });
   /* "Missão, pergaminho e personagem" rola suave até o painel; o #djSheet no endereço era lido como troca de aba e voltava ao topo. */
   $('#djMore').addEventListener('click', e => { e.preventDefault(); const sh = $('#djSheet'); if (sh) sh.scrollIntoView({ behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block:'start' }); });
@@ -5359,7 +5393,7 @@ function wire(){
     }
     if (a === 'addsug') t.steps.push({ id:uid(), txt:b.dataset.v, ok:false });
     if (a === 'fin') {
-      t.fin = true; S.totals.quests++; S.stats.sab++;
+      t.fin = true; t.finAt = Date.now(); S.totals.quests++; S.stats.sab++;
       const xp = 15 + (hasPerk('quest20') ? 20 : 0);
       addLog(`Missão concluída: ${t.name}. Estimou ${t.est}, usou ${t.done}${t.done === t.est ? ', estimativa perfeita!' : ''}. +${xp} XP.`, 'good');
       addXP(xp); sfx('coin'); checkAch(); toast(`Missão concluída! +${xp} XP`);
