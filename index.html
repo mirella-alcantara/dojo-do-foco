@@ -198,10 +198,34 @@ body[data-view="dojo"] .brand h1,body[data-view="dojo"] .brand .mono{text-shadow
 .dj-more:hover{color:#fff}
 .dj-sheet{position:relative;margin-top:22px;scroll-margin-top:16px;background:color-mix(in srgb,var(--bg) 90%,transparent);border:2px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:18px;box-shadow:0 -12px 40px rgba(0,0,0,.35)}
 @supports (backdrop-filter:blur(4px)){.dj-sheet{backdrop-filter:blur(8px);background:color-mix(in srgb,var(--bg) 80%,transparent)}}
-.dj-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 290px;gap:18px;align-items:start}
-.dj-grid > .card{display:flex;flex-direction:column}
-@media (max-width:1000px){.dj-grid{grid-template-columns:minmax(0,1fr) 290px}.dj-grid > .card:nth-child(2){grid-row:2}.dj-char{grid-row:1 / span 2;grid-column:2}}
-@media (max-width:700px){.dj-grid{grid-template-columns:minmax(0,1fr)}.dj-grid > .card:nth-child(2),.dj-char{grid-row:auto;grid-column:auto}.dj-char{max-width:340px;width:100%;margin:0 auto}}
+.dj-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) 290px;gap:18px;align-items:start}
+.dj-grid .card{display:flex;flex-direction:column}
+.dj-main{display:flex;flex-direction:column;gap:18px;min-width:0}
+@media (max-width:1000px){.dj-grid{grid-template-columns:minmax(0,1fr) 290px}.dj-next{grid-row:2;grid-column:1}.dj-char{grid-row:1 / span 2;grid-column:2}}
+@media (max-width:700px){.dj-grid{grid-template-columns:minmax(0,1fr)}.dj-next,.dj-char{grid-row:auto;grid-column:auto}.dj-char{max-width:340px;width:100%;margin:0 auto}}
+/* Missão: bolinhas ao lado do nome; com mais de 5 passos, eles ficam em duas colunas. O próximo passo fica verde. */
+.mc-name{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px}
+.mc-name b{font-weight:700;overflow-wrap:anywhere;min-width:0}
+.mc-name .toms{margin:0;gap:3px}
+.mc-name .tm{width:9px;height:9px;border-width:1.5px}
+#missionCard .steps{margin-top:10px}
+#missionCard .steps.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 18px}
+@media (max-width:420px){#missionCard .steps.two{grid-template-columns:minmax(0,1fr)}}
+#missionCard .steps li.nx label{color:var(--matcha);font-weight:600}
+#missionCard .steps li.nx input{accent-color:var(--matcha)}
+/* Pergaminho: só uma linha para anotar (Enter salva) */
+.dj-scroll-in{width:100%;margin-top:8px;background:transparent!important;border:0!important;border-bottom:2px solid var(--line)!important;border-radius:0!important;padding:6px 0!important}
+.dj-scroll-in:focus{outline:none;border-bottom-color:var(--violet)!important}
+#scrollCount{margin-top:6px;font-size:13px}
+#scrollCount:empty{display:none}
+/* A seguir: as próximas missões da fila, para trocar sem sair do Dojo */
+.dj-next ul{list-style:none;margin:6px 0 0;padding:0}
+.dj-next li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.dj-next li:first-child{border-top:0}
+.dj-next li b{font-weight:600;font-size:15px;overflow-wrap:anywhere;min-width:0}
+.dj-link{background:none;border:0;padding:2px 0;color:var(--violet);font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap}
+.dj-link:hover{text-decoration:underline}
+.dj-next .small{margin-top:8px}
 body.focusing .dj-sheet,body.focusing .dj-more{display:none}
 @media (max-width:640px){
   body[data-view="dojo"] #wxPill,body[data-view="dojo"] #clockPill{display:none}
@@ -346,9 +370,11 @@ body.focusing .dj-sheet,body.focusing .dj-more{display:none}
 .tcg-name{display:flex;align-items:center;gap:6px;padding:4px 5px 4px 9px;border-radius:3px;background:linear-gradient(#fffaf0,color-mix(in srgb,var(--tier) 22%,#f1e6cf));box-shadow:inset 0 -2px 0 rgba(0,0,0,.18),0 0 0 1px rgba(0,0,0,.35)}
 .tcg-name h3{flex:1;min-width:0;margin:0;font-family:var(--px);font-weight:700;font-size:19px;line-height:1.1;color:#1e1410;overflow-wrap:anywhere}
 .tcg-attr{width:24px;height:24px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:13px;color:#fff;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--tier) 40%,#fff),color-mix(in srgb,var(--tier) 60%,#000));box-shadow:0 0 0 2px #f1e6cf,0 0 0 3px rgba(0,0,0,.4)}
-.tcg-stars{display:flex;justify-content:flex-end;gap:2px;padding:0 3px;min-height:16px}
+/* estrelas da raridade por cima da arte, no canto: a carta não perde uma linha inteira só para elas */
+.tcg-stars{position:absolute;top:5px;right:5px;display:flex;justify-content:flex-end;gap:2px;z-index:1}
+.tcg-stars:empty{display:none}
 .tcg-stars i{width:15px;height:15px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:10px;color:#fff4c6;background:radial-gradient(circle at 35% 30%,#ffb35c,#c2401e);box-shadow:0 0 0 1px #6a1e0c}
-.tcg-art{position:relative;margin:0 6px;aspect-ratio:120/112;overflow:hidden;border:3px solid;border-color:color-mix(in srgb,var(--tier) 35%,#000) color-mix(in srgb,var(--tier) 45%,#fff) color-mix(in srgb,var(--tier) 45%,#fff) color-mix(in srgb,var(--tier) 35%,#000);background:#000}
+.tcg-art{position:relative;margin:0 6px;aspect-ratio:144/112;overflow:hidden;border:3px solid;border-color:color-mix(in srgb,var(--tier) 35%,#000) color-mix(in srgb,var(--tier) 45%,#fff) color-mix(in srgb,var(--tier) 45%,#fff) color-mix(in srgb,var(--tier) 35%,#000);background:#000}
 .tcg-art canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
 .tcg-holo{position:absolute;inset:0;pointer-events:none;opacity:0}
 .tcg[data-holo="1"] .tcg-holo{opacity:1;background:linear-gradient(115deg,transparent 25%,rgba(255,255,255,.3) 38%,rgba(255,111,181,.22) 46%,rgba(92,225,230,.22) 54%,rgba(245,198,107,.2) 60%,transparent 72%);background-size:260% 100%;mix-blend-mode:screen;animation:holo 5s ease-in-out infinite}
@@ -360,6 +386,8 @@ body.focusing .dj-sheet,body.focusing .dj-more{display:none}
 .tcg-text b{display:block;font-family:var(--px);font-size:13px;letter-spacing:.02em;margin-bottom:2px}
 .tcg-text p{margin:0}
 .tcg-text .tcg-q{margin-top:4px;font-style:italic;color:#5a4636;min-height:0;border:0;padding:0;background:none;font-size:12.5px}
+/* A fala tem sempre o espaço de 3 linhas: digitar letra por letra não empurra a carta nem o resto da tela */
+.tcg-text .tcg-q{height:calc(1.38em * 3);overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
 .tcg-atk{display:flex;justify-content:space-between;margin-top:5px;padding-top:3px;border-top:1px solid rgba(42,29,20,.45);font-family:var(--num);font-size:15px}
 .tcg-foot{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:0 4px;font-size:10.5px;color:#1e1410}
 .tcg-foot .track{flex:1;height:5px;border:1px solid rgba(0,0,0,.35);background:rgba(255,255,255,.35)}
@@ -385,19 +413,27 @@ body.focusing .dj-sheet,body.focusing .dj-more{display:none}
 .wpn{width:48px;height:48px;display:grid;place-items:center;border-radius:9px;border:2px solid var(--line);background:var(--panel2);cursor:pointer;transition:border-color .15s,box-shadow .15s,transform .08s}
 .wpn:hover{border-color:color-mix(in srgb,var(--pink) 55%,var(--line))}
 .wpn[aria-checked="true"]{border-color:var(--pink);box-shadow:0 0 0 2px color-mix(in srgb,var(--pink) 30%,transparent)}
-.wpn canvas{width:32px;height:32px;image-rendering:pixelated}
+.wpn canvas{width:40px;height:40px;image-rendering:pixelated}
 #wpnName{color:var(--ink);font-weight:600;text-transform:none;letter-spacing:0}
 .ros-sub{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:2px}
 /* arma do elenco: ícone do tamanho do texto (16px = 1 pixel da arte por ponto), dentro de uma etiqueta com o nome */
-.ros-wpn{display:inline-flex;align-items:center;gap:5px;padding:1px 8px 1px 5px;border-radius:99px;background:color-mix(in srgb,var(--pink) 10%,transparent);border:1px solid color-mix(in srgb,var(--pink) 30%,transparent);font-size:12px;line-height:18px;color:var(--ink)}
-.ros canvas.wpn-mini{width:16px;height:16px;flex:none;image-rendering:pixelated}
+.ros-wpn{display:inline-flex;align-items:center;gap:4px;padding:1px 9px 1px 3px;border-radius:99px;background:color-mix(in srgb,var(--pink) 10%,transparent);border:1px solid color-mix(in srgb,var(--pink) 30%,transparent);font-size:12px;line-height:18px;color:var(--ink)}
+/* o ícone fica num quadradinho de 20px (16px de arte + 2px de folga), centrado pelo desenho, para nenhum encostar na borda */
+.ros-wpn canvas.wpn-mini{width:20px;height:20px;flex:none;image-rendering:pixelated}
 .vis-opts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .vis-opts button{display:flex;align-items:center;justify-content:center;gap:6px;padding:4px 6px;border-radius:8px;border:2px solid var(--line);background:var(--panel2);color:var(--ink);font-family:var(--body);font-weight:600;font-size:14px;cursor:pointer;transition:border-color .15s,box-shadow .15s,transform .08s}
 .vis-opts button:hover{border-color:color-mix(in srgb,var(--pink) 55%,var(--line))}
 .vis-opts button[aria-pressed="true"]{border-color:#ff6fb5;box-shadow:0 0 0 2px color-mix(in srgb,#ff6fb5 30%,transparent)}
-.vis-opts canvas{width:36px;height:45px;image-rendering:pixelated}
+.vis-opts canvas{width:48px;height:60px;image-rendering:pixelated}
 #clockPill.fixed{cursor:pointer;border-color:#f5c66b}
 .cc-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+/* Conversar: seta de volta (responder) no canto da caixa de texto da carta */
+.tcg-text{position:relative}
+.tcg-talk{position:absolute;right:6px;top:5px;width:26px;height:26px;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(42,29,20,.45);background:#fffaf0;color:#2a1d14;cursor:pointer;transition:transform .08s,background-color .15s}
+.tcg-talk:hover{background:color-mix(in srgb,var(--tier) 30%,#fffaf0)}
+.tcg-talk:active{transform:scale(.92)}
+.tcg-talk svg{width:15px;height:15px}
+.tcg-text > b{padding-right:30px}
 
 /* Missão ativa e pergaminho (coluna esquerda) */
 .steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
@@ -416,13 +452,11 @@ input[type=text],input[type=number],input[type=time],select{background:var(--pan
 .small{font-size:14px;color:var(--muted)}
 
 /* Faixa de destaques */
-.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--panel);border:2px solid var(--line);border-radius:12px}
-.strip > div{display:flex;gap:12px;align-items:center;padding:14px 18px;border-left:2px solid var(--line);min-width:0}
-.strip > div:first-child{border-left:0}
-.strip svg{width:30px;height:30px}
-.strip b{display:block;font-family:var(--px);font-size:16px;font-weight:600}
+/* Faixa do dia: uma linha discreta, sem cartões nem ícones */
+.strip{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 18px;padding:2px 6px}
+.strip > div{display:flex;align-items:baseline;gap:6px;min-width:0}
+.strip b{font-family:var(--body);font-size:14px;font-weight:700;color:var(--ink)}
 .strip span{font-size:13px;color:var(--muted)}
-@media (max-width:760px){.strip{grid-template-columns:repeat(2,minmax(0,1fr))}.strip > div:nth-child(3){border-left:0}.strip > div:nth-child(n+3){border-top:2px solid var(--line)}}
 
 /* Páginas */
 .page-h{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
@@ -631,6 +665,45 @@ input[type=text],input[type=number],input[type=time],select{background:var(--pan
 .ros.editing{border-color:var(--violet)}
 .ros canvas{width:48px;height:60px;image-rendering:pixelated}
 .ros .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.ros .acts .rm{min-width:0}
+.ros .acts .rm[data-armed]{border-color:var(--danger);color:var(--danger)}
+/* Aba Personagem: quem está no dojo, os três visuais e o caminho para editar */
+/* Ficha só de leitura: o que a personagem é. Para mudar, Editar. */
+.pf-head{margin-bottom:12px}
+.pf-name{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pf-name h3{margin:0;font-size:24px;overflow-wrap:anywhere}
+.pf-title{margin:4px 0 0;color:var(--muted);font-size:15px}
+.pf-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px 22px;align-items:start}
+@media (max-width:760px){.pf-grid{grid-template-columns:minmax(0,1fr)}}
+.pf-look .p-portrait{margin-bottom:6px}
+.pf-quote{margin:0 0 4px;padding:10px 14px;border-left:4px solid var(--pink);border-radius:6px;background:color-mix(in srgb,var(--pink) 8%,var(--panel2));font-size:16px;line-height:1.45;font-style:italic}
+.pf-h{font-family:var(--px);font-size:15px;font-weight:600;margin:14px 0 8px;display:flex;justify-content:space-between;align-items:baseline}
+.pf-h .mono{font-size:14px;color:var(--muted)}
+.pf-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px;margin:0}
+.pf-item{background:var(--panel2);border-radius:8px;padding:7px 10px;min-width:0}
+.pf-item.wide{grid-column:1/-1}
+@media (max-width:440px){.pf-item.pers{grid-column:1/-1}}
+.pf-item dt{font-size:12px;color:var(--muted);margin-bottom:2px}
+.pf-item dd{margin:0;font-size:15px;font-weight:600;color:var(--ink);overflow-wrap:anywhere}
+.pf-item dd .ros-wpn{font-weight:500}
+.pf-story{margin:0;font-size:15px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere}
+.pf-story.none{color:var(--muted);font-size:14px}
+.pf-specs{display:flex;flex-direction:column;gap:7px}
+.pf-spec{display:grid;grid-template-columns:84px minmax(0,1fr) 22px;gap:10px;align-items:center;font-size:14px}
+.pf-spec .fill{background:var(--violet);transition:none}
+.pf-spec b{font-family:var(--num);font-size:18px;font-weight:400;text-align:right}
+.pers-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+/* Montar personagem: cada opção mostra a personagem já com ela */
+.mt-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.mt-head h3{margin:0;flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.mt-back{display:inline-flex;align-items:center;gap:4px}
+.look-opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}
+.look-opts button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px 7px;border:2px solid var(--line);background:var(--panel2);border-radius:9px;font-size:12px;line-height:1.25;color:var(--ink);text-align:center;cursor:pointer;transition:border-color .15s,box-shadow .15s,transform .08s}
+.look-opts button:hover{border-color:color-mix(in srgb,var(--violet) 55%,var(--line))}
+.look-opts button[aria-pressed="true"]{border-color:var(--violet);color:var(--violet);box-shadow:0 0 0 2px color-mix(in srgb,var(--violet) 25%,transparent)}
+.look-opts canvas{width:48px;height:60px;image-rendering:pixelated}
+.mt-foot{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.mt-foot .sp{flex:1 1 auto}
 .spec-mini{display:flex;gap:8px;font-family:var(--num);font-size:15px;color:var(--muted);flex-wrap:wrap}
 
 /* Jogo (ajustes): abas à esquerda no computador e em grade no celular; um painel por vez, com no máximo ~8 controles.
@@ -1177,17 +1250,17 @@ p,.small,.quote,.dl-sub,.next-sub{text-wrap:pretty}
       </div>
 
       <div class="dj-sheet" id="djSheet">
+        <!-- Esquerda: missão e pergaminho empilhados. Meio: o que vem a seguir. Direita: a carta. -->
         <div class="dj-grid">
-          <div class="card" id="missionCard"></div>
-          <div class="card">
-            <div class="mono">Pergaminho</div>
-            <p class="small" style="margin:6px 0 10px">Pensou em outra coisa? Anote e volte.</p>
-            <div class="inrow">
-              <input type="text" id="scrollIn" placeholder="ex.: responder a Ana" maxlength="120" aria-label="Anotar distração">
-              <button class="btn sm" id="scrollBtn">Anotar</button>
+          <div class="dj-main">
+            <div class="card" id="missionCard"></div>
+            <div class="card dj-scroll">
+              <div class="mono">Pergaminho</div>
+              <input type="text" id="scrollIn" class="dj-scroll-in" placeholder="Anote o que surgiu e volte ao foco" maxlength="120" aria-label="Anotar distração (Enter salva)" enterkeyhint="done">
+              <p class="small" id="scrollCount"></p>
             </div>
-            <p class="small" id="scrollCount" style="margin-top:8px"></p>
           </div>
+          <div class="card dj-next" id="nextCard"></div>
           <div class="dj-char">
             <div class="ccw">
               <div class="cc cc-side">
@@ -1195,11 +1268,6 @@ p,.small,.quote,.dl-sub,.next-sub{text-wrap:pretty}
                 <div class="meters">
                   <div class="meter"><div class="meter-top"><span>XP</span><b id="xpTxt"></b></div><div class="track"><div class="fill xp" id="xpFill"></div></div></div>
                   <div class="meter"><div class="meter-top"><span>Energia</span><b id="hpTxt"></b></div><div class="track"><div class="fill hp" id="hpFill"></div></div></div>
-                </div>
-                <div class="attrs" id="attrs"></div>
-                <div class="cc-btns">
-                  <button class="btn primary sm" id="talkBtn">Conversar</button>
-                  <button class="btn outline sm" data-go="perfil">Perfil</button>
                 </div>
               </div>
             </div>
@@ -1272,6 +1340,11 @@ p,.small,.quote,.dl-sub,.next-sub{text-wrap:pretty}
         </div>
 
         <div role="tabpanel" id="pp-pers" aria-labelledby="pt-pers">
+          <div class="card" id="persCard"></div>
+        </div>
+
+        <!-- Montar personagem: só abre ao criar alguém novo ou ao tocar em Editar. Não tem aba própria (fica dentro do Elenco). -->
+        <div role="region" id="pp-montar" aria-label="Montar personagem" hidden>
           <div class="card" id="editor"></div>
         </div>
 
@@ -1283,7 +1356,7 @@ p,.small,.quote,.dl-sub,.next-sub{text-wrap:pretty}
           </div>
           <div class="card">
             <h3>Criar a partir de um modelo</h3>
-            <p class="small" style="margin-bottom:10px">Toque num modelo para criar a sua versão. Ela já entra no dojo e fica aberta para editar.</p>
+            <p class="small" style="margin-bottom:10px">Toque num modelo para criar a sua versão. Ela já entra no dojo e abre para você montar.</p>
             <div class="presets-grid" id="presetsGrid"></div>
           </div>
         </div>
@@ -1611,7 +1684,8 @@ const SYM = {
   storm:'<path d="M7 14h10a4 4 0 0 0 .4-8 6 6 0 0 0-11.6 1.3A3.5 3.5 0 0 0 7 14z"/><path d="M12 15l-2 4h4l-2 4"/>',
   snow:'<path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"/><path d="M9.5 3.5 12 5l2.5-1.5M9.5 20.5 12 19l2.5 1.5"/>',
   pin:'<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
-  mountain:'<path d="M3 20 9.5 9l4 6.5L16 12l5 8z"/><circle cx="17" cy="6" r="1.6"/>'
+  mountain:'<path d="M3 20 9.5 9l4 6.5L16 12l5 8z"/><circle cx="17" cy="6" r="1.6"/>',
+  reply:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>'
 };
 function sym(n){ return SYM[n] ? `<svg class="sym" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SYM[n]}</svg>` : ''; }
 function icon(name){
@@ -4478,9 +4552,10 @@ async function fetchWeather(manual, useGeo){
 }
 function drawPortrait(now){
   if (S.view === 'perfil') {
-    const bc2 = $('#bigPortrait'), b = bc2 && bc2.getContext('2d'); if (!b) return; b.clearRect(0, 0, 96, 60);
-    const EP = charPal(EC());
-    drawFront(b, 34, 58, { pal:EP, legs:'stand', arm:(now % 6000) < 1500 ? 'raise' : 'down', weapon:(now % 6000) < 1500, cls:HERO().weapon, blink:heroBlink(now), dy:(!reduced && Math.floor(now/900) % 2) ? 1 : 0 });
+    /* Montar mostra quem está sendo montada; a aba Personagem, quem está no dojo. */
+    const cv = pTab === 'montar' ? $('#bigPortrait') : pTab === 'pers' ? $('#persPortrait') : null, b = cv && cv.getContext('2d'); if (!b) return; b.clearRect(0, 0, 96, 60);
+    const who = pTab === 'montar' ? EC() : HERO();
+    drawFront(b, 34, 58, { pal:charPal(who), legs:'stand', arm:(now % 6000) < 1500 ? 'raise' : 'down', weapon:(now % 6000) < 1500, cls:who.weapon, blink:heroBlink(now), dy:(!reduced && Math.floor(now/900) % 2) ? 1 : 0 });
   }
 }
 
@@ -4618,15 +4693,24 @@ function renderNext(){
   const n = $('#nextTxt'); if (n && n.textContent !== a) n.textContent = a;
   const s = $('#nextSub'); if (s && s.textContent !== b) s.textContent = b;
 }
+/* A seguir: até 3 missões abertas da fila. Focar troca a missão ativa ali mesmo. */
+function renderNextCard(){
+  const el = $('#nextCard'); if (!el) return;
+  const t = activeTask(), q = S.tasks.filter(x => !x.fin && x !== t).slice(0, 3);
+  setHTML(el, `<div class="mono">A seguir</div>${q.length
+    ? `<ul>${q.map(x => `<li><b>${esc(x.name)}</b><button type="button" class="dj-link" data-focus="${x.id}" aria-label="Focar em ${esc(x.name)}">Focar</button></li>`).join('')}</ul>`
+    : `<p class="small">Nada na fila depois desta missão.</p>`}<button type="button" class="dj-link" data-go="missoes" style="margin-top:10px;align-self:flex-start">${q.length ? 'Ver todas em Missões' : 'Criar missão'} →</button>`);
+}
 function renderMissionCard(){
   const t = activeTask(), el = $('#missionCard');
+  renderNextCard();
   if (!t) { el.innerHTML = `<div class="mono">Missão ativa</div><p class="small" style="margin:8px 0 12px">Nenhuma missão escolhida. Crie uma e divida em passos pequenos.</p><button class="btn sm" data-go="missoes">Criar missão</button>`; return; }
   let tm = ''; const n = Math.max(t.est, t.done);
   for (let i = 0; i < n; i++) tm += `<span class="tm ${i < t.done ? (i >= t.est ? 'over' : 'f') : ''}"></span>`;
-  el.innerHTML = `<div class="mono">Missão ativa · ${CATS[t.cat] ? CATS[t.cat].n : ''}</div>
-    <p style="font-weight:700;margin-top:6px;overflow-wrap:anywhere">${esc(t.name)}</p>
-    <div class="toms" title="${t.done} feitos de ${t.est} estimados">${tm}</div>
-    ${t.steps.length ? `<ul class="steps">${t.steps.map(s => `<li><label><input type="checkbox" data-step="${s.id}" data-task="${t.id}" ${s.ok ? 'checked' : ''}><span class="${s.ok ? 'ok' : ''}">${esc(s.txt)}</span></label></li>`).join('')}</ul>` : '<p class="small">Sem passos. Adicione passos pequenos na aba Missões.</p>'}`;
+  const nx = t.steps.find(s => !s.ok);
+  el.innerHTML = `<div class="mono">Missão ativa</div>
+    <div class="mc-name"><b>${esc(t.name)}</b><div class="toms" title="${t.done} feitos de ${t.est} estimados">${tm}</div></div>
+    ${t.steps.length ? `<ul class="steps${t.steps.length > 5 ? ' two' : ''}">${t.steps.map(s => `<li${s === nx ? ' class="nx"' : ''}><label><input type="checkbox" data-step="${s.id}" data-task="${t.id}" ${s.ok ? 'checked' : ''}><span class="${s.ok ? 'ok' : ''}">${esc(s.txt)}</span></label></li>`).join('')}</ul>` : '<p class="small">Sem passos. Adicione passos pequenos na aba Missões.</p>'}`;
 }
 /* carta:inicio
    Carta da personagem: sobe de raridade conforme as missões concluídas, e cada classe tem um efeito de poder na arte. */
@@ -4638,10 +4722,9 @@ function cardHTML(ch, lvl, quests, line){
   const code = 'DDF-' + (ch.cls || 'sam').slice(0, 3).toUpperCase() + String(quests || 0).padStart(3, '0');
   const prog = nx ? `<span>${quests || 0}/${nx[0]} missões para ${nx[1]}</span><span class="track"><span class="fill" style="display:block;height:100%;width:${Math.min(100, ((quests || 0) - T[0])/(nx[0] - T[0])*100)}%"></span></span>` : `<span>Raridade máxima · ${quests || 0} missões</span>`;
   return `<div class="tcg-name"><h3>${esc(ch.name || 'Sem nome')}</h3><span class="tcg-attr">${esc(C.k.slice(0, 1))}</span></div>
-    <div class="tcg-stars" aria-label="${T[1]}: ${ti + 1} de ${CARD_TIERS.length} estrelas">${'<i>★</i>'.repeat(ti + 1)}</div>
-    <div class="tcg-art"><canvas width="120" height="112"></canvas><div class="tcg-holo" aria-hidden="true"></div></div>
+    <div class="tcg-art"><canvas width="144" height="112"></canvas><div class="tcg-holo" aria-hidden="true"></div><div class="tcg-stars" aria-label="${T[1]}: ${ti + 1} de ${CARD_TIERS.length} estrelas">${'<i>★</i>'.repeat(ti + 1)}</div></div>
     <div class="tcg-code"><span>${T[1]}</span><span>${code}</span></div>
-    <div class="tcg-text"><b>[${esc(C.n)} / ${esc(WEAPONS[ch.weapon] || 'Golpe')}]</b><p>${esc(PERKS[ch.perk] || C.perk)}</p><p class="quote tcg-q" id="quote">${line ? '“' + esc(line) + '”' : ''}</p>
+    <div class="tcg-text"><b>[${esc(C.n)} / ${esc(WEAPONS[ch.weapon] || 'Golpe')}]</b><button type="button" class="tcg-talk" data-talk aria-label="Conversar com ${esc(ch.name || 'a personagem')}" title="Conversar">${sym('reply')}</button><p>${esc(PERKS[ch.perk] || C.perk)}</p><p class="quote tcg-q" id="quote">${line ? '“' + esc(line) + '”' : ''}</p>
       <div class="tcg-atk"><span>LV ${lvl}</span><span>ATQ/${st.atk} &nbsp;DEF/${st.def}</span></div></div>
     <div class="tcg-foot">${prog}</div>`;
 }
@@ -4683,19 +4766,23 @@ function fxDraw(c, cls, layer, P){
 }
 function drawCardArtTo(cv, ch, ti, h, a){
   const P = charPal(ch), sky = skyAt(h), tc = CARD_TIERS[ti][2];
-  const c = cv.getContext('2d'), W2 = 120, H2 = 112, fx = (x, y, w, h2, col) => { c.fillStyle = col; c.fillRect(x, y, w, h2); };
+  /* A arte tem 144 de largura (mais larga que alta, para a carta não ficar esticada).
+     O fundo ocupa tudo; a cena de 120 (efeitos e personagem) fica centrada com OX de folga de cada lado. */
+  const c = cv.getContext('2d'), W2 = 144, H2 = 112, OX = 12, fx = (x, y, w, h2, col) => { c.fillStyle = col; c.fillRect(x, y, w, h2); };
   c.imageSmoothingEnabled = false; c.clearRect(0, 0, W2, H2);
   const gr = c.createLinearGradient(0, 0, 0, 84); gr.addColorStop(0, sky.top); gr.addColorStop(1, sky.bot); c.fillStyle = gr; c.fillRect(0, 0, W2, H2);
-  if (a >= 0.5) [[10, 8], [30, 20], [52, 6], [78, 18], [100, 9], [66, 28], [112, 30]].forEach(([x, y]) => fx(x, y, 1, 1, '#f4efe2'));
-  const halo = c.createRadialGradient(60, 64, 6, 60, 64, 52); halo.addColorStop(0, tc + '99'); halo.addColorStop(1, tc + '00'); c.fillStyle = halo; c.fillRect(0, 0, W2, H2);
-  fxDraw(c, ch.cls, 'back', P);
+  if (a >= 0.5) [[4, 14], [10, 8], [30, 20], [52, 6], [78, 18], [100, 9], [66, 28], [112, 30], [128, 12], [140, 24]].forEach(([x, y]) => fx(x + (x > 2 && x < 120 ? OX : 0), y, 1, 1, '#f4efe2'));
+  const halo = c.createRadialGradient(72, 64, 6, 72, 64, 56); halo.addColorStop(0, tc + '99'); halo.addColorStop(1, tc + '00'); c.fillStyle = halo; c.fillRect(0, 0, W2, H2);
+  c.save(); c.translate(OX, 0); fxDraw(c, ch.cls, 'back', P); c.restore();
   const leaf = mix('#8fc46a', '#1f3a34', a), leafD = mix('#5f9a4e', '#142822', a);
-  c.fillStyle = leaf; c.beginPath(); c.ellipse(60, 122, 76, 28, 0, 0, Math.PI*2); c.fill();
+  c.fillStyle = leaf; c.beginPath(); c.ellipse(72, 122, 92, 28, 0, 0, Math.PI*2); c.fill();
   fx(0, 104, W2, 8, leafD);
   for (let x = 2; x < W2; x += 5) fx(x, 96 + ((x*7) % 5), 1, 3, mix(leaf, '#ffffff', 0.25));
-  c.save(); c.globalAlpha = 0.3; c.fillStyle = '#000'; c.beginPath(); c.ellipse(60, 106, 24, 4, 0, 0, Math.PI*2); c.fill(); c.restore();
+  c.save(); c.globalAlpha = 0.3; c.fillStyle = '#000'; c.beginPath(); c.ellipse(72, 106, 24, 4, 0, 0, Math.PI*2); c.fill(); c.restore();
+  c.save(); c.translate(OX, 0);
   drawFront(c, 32, 106, { pal:P, legs:'stand', arm:'down', u:4 });
   fxDraw(c, ch.cls, 'front', P);
+  c.restore();
 }
 /* carta:fim */
 function cardTier(){ return cardTierOf(S.totals.quests); }
@@ -4722,7 +4809,7 @@ function renderCard(){
   drawCardArt();
   $('#xpTxt').textContent = `${S.xp}/${need(S.lvl)}`; $('#xpFill').style.width = (S.xp/need(S.lvl)*100) + '%';
   $('#hpTxt').textContent = `${S.hp}/100`; const hf = $('#hpFill'); hf.style.width = S.hp + '%'; hf.classList.toggle('low', S.hp < 30);
-  $('#attrs').innerHTML = [['Foco','foco'],['Disciplina','disc'],['Vitalidade','vit']].map(([n, k]) => `<div class="attr"><div class="v">${S.stats[k]}</div><div class="k">${n}</div></div>`).join('');
+  if ($('#attrs')) $('#attrs').innerHTML = [['Foco','foco'],['Disciplina','disc'],['Vitalidade','vit']].map(([n, k]) => `<div class="attr"><div class="v">${S.stats[k]}</div><div class="k">${n}</div></div>`).join('');
   const q = $('#quote');
   if (!q.dataset.talk) q.textContent = '“' + heroLine() + '”';
   renderHud();
@@ -4760,8 +4847,8 @@ function renderStrip(){
     ['cup','var(--matcha)', `${d.breaks} pausas feitas`, d.skips ? `${d.skips} puladas` : 'Nenhuma pulada'],
     ['tomato','var(--pink)', t ? `${t.done}/${t.est} na missão` : 'Sem missão ativa', t ? esc(t.name) : 'Crie na aba Missões'],
     ['flame','var(--gold)', `${sk} ${sk === 1 ? 'dia' : 'dias'} seguidos`, `${S.ryo} ryō na bolsa`]
-  ].map(([i, col, b, s]) => `<div><span style="color:${col}">${icon(i)}</span><div style="min-width:0"><b>${b}</b><span>${s}</span></div></div>`).join(''));
-  const sc = S.distr.length; $('#scrollCount').textContent = sc ? `${sc} ${sc === 1 ? 'item' : 'itens'} no pergaminho.` : 'Pergaminho vazio. Mente leve.';
+  ].map(([i, col, b, s]) => `<div><b>${b}</b><span>${s}</span></div>`).join(''));
+  const sc = S.distr.length; $('#scrollCount').textContent = sc ? `${sc} ${sc === 1 ? 'item' : 'itens'} no pergaminho. Resolva na pausa.` : '';
 }
 let mTab = 'estudo';
 const EST_STEPS = [1,2,3,4,6,8];
@@ -4904,22 +4991,26 @@ function pausaChanged(){
   renderPausa(); renderMTabs(); save();
 }
 const COLS = [['s','Pele'],['h','Cabelo'],['e','Olhos'],['b','Roupa'],['a','Detalhe'],['l','Calça ou hakama'],['d','Sapatos'],['w','Arma'],['g','Lâmina e enfeites'],['x','Cor livre 1'],['y','Cor livre 2']];
-let edOpen = { id:true, look:true, col:false, spec:true }, delArmed = null;
+let edOpen = { id:true, look:true, col:false, spec:true }, delArmed = null, rmArmed = null;
+const LOOK_GROUPS = [['hs','Cabelo',HS],['tr','Roupa',TR],['ex','Roupa extra',EXS],['acc','Acessório',ACCS],['face','Rosto',FACES]];
+/* A personagem com uma parte trocada, para a miniatura de cada opção. */
+function lookPal(ch, k, v){ return charPal({ cls:ch.cls, col:ch.col, look:Object.assign({}, charPal(ch).look, { [k]:v }) }); }
+function lookDraw(root, ch){ root.querySelectorAll('.look-opts [data-look]').forEach(b => { const c = b.querySelector('canvas').getContext('2d'); c.clearRect(0, 0, 24, 30); drawFront(c, 5, 29, { pal:lookPal(ch, b.dataset.look, b.dataset.v), legs:'stand', arm:'down', u:1 }); }); }
 function hex6(v){ return /^#[0-9a-f]{6}$/i.test(v || '') ? v : '#888888'; }
 function renderEditor(){
   const ch = EC(), P = charPal(ch), L = P.look, active = ch.id === S.activeChar;
   const opt = (obj, cur) => Object.entries(obj).map(([v, n]) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${esc(n)}</option>`).join('');
-  const grp = (k, m) => `<div class="ed-label">${{ hs:'Penteado', tr:'Traje', acc:'Acessório', face:'Rosto', ex:'Roupa extra' }[k]}</div><div class="opts">${Object.entries(m).map(([v, n]) => `<button type="button" data-look="${k}" data-v="${v}" aria-pressed="${L[k] === v}">${n}</button>`).join('')}</div>`;
+  const grp = ([k, t, m]) => `<div class="ed-label" id="lk-${k}">${t} · <b>${esc(m[L[k]] || '')}</b></div><div class="look-opts" role="group" aria-labelledby="lk-${k}">${Object.entries(m).map(([v, n]) => `<button type="button" data-look="${k}" data-v="${v}" aria-pressed="${L[k] === v}"><canvas width="24" height="30" aria-hidden="true"></canvas>${esc(n)}</button>`).join('')}</div>`;
   const spent = Object.keys(SPEC).reduce((a, k) => a + (+ch.spec[k] || 0), 0);
   const edH = `
-    <div class="ed-head"><h3>Editando: ${esc(ch.name || 'Sem nome')}</h3>${active ? '<span class="tagon">NO DOJO</span>' : '<button class="btn primary sm" data-ed="activate" type="button">Usar no dojo</button>'}</div>
+    <div class="mt-head"><button class="btn sm mt-back" data-ed="back" type="button"><span aria-hidden="true">←</span> Elenco</button><h3 id="edTitle">Montar: ${esc(ch.name || 'Sem nome')}</h3>${active ? '<span class="tagon">NO DOJO</span>' : '<button class="btn primary sm" data-ed="activate" type="button">Usar no dojo</button>'}</div>
     <div class="p-portrait"><canvas id="bigPortrait" width="96" height="60"></canvas></div>
     <details class="ed-sec" data-sec="id" ${edOpen.id ? 'open' : ''}><summary>Identidade</summary>
       <div class="ed-grid">
         <label>Nome<input type="text" data-f="name" maxlength="24" value="${esc(ch.name)}"></label>
         <label>Título ou apelido<input type="text" data-f="title" maxlength="30" placeholder="ex.: Guardiã das revisões" value="${esc(ch.title)}"></label>
         <label>Classe<select data-f="cls">${opt(Object.fromEntries(Object.entries(CLASSES).map(([k, c]) => [k, c.n])), ch.cls)}</select></label>
-        <div class="full"><span class="ed-label" id="wpnLbl">Arma · <b id="wpnName">${esc(WEAPONS[ch.weapon] || '')}</b></span><div class="wpn-opts" role="radiogroup" aria-labelledby="wpnLbl">${Object.entries(WEAPONS).map(([v, n]) => `<button type="button" class="wpn" role="radio" data-wpn="${v}" aria-checked="${v === ch.weapon}" aria-label="${esc(n)}" title="${esc(n)}"><canvas width="16" height="16" data-wi="${v}"></canvas></button>`).join('')}</div></div>
+        <div class="full"><span class="ed-label" id="wpnLbl">Arma · <b id="wpnName">${esc(WEAPONS[ch.weapon] || '')}</b></span><div class="wpn-opts" role="radiogroup" aria-labelledby="wpnLbl">${Object.entries(WEAPONS).map(([v, n]) => `<button type="button" class="wpn" role="radio" data-wpn="${v}" aria-checked="${v === ch.weapon}" aria-label="${esc(n)}" title="${esc(n)}"><canvas width="20" height="20" data-wi="${v}"></canvas></button>`).join('')}</div></div>
         <label class="full">Habilidade<select data-f="perk">${opt(PERKS, ch.perk)}</select></label>
         <label>Personalidade<select data-f="persona">${opt(PERSONAS, ch.persona)}</select></label>
         <label>Frase de efeito<input type="text" data-f="phrase" maxlength="80" placeholder="O que ela diz no cartão" value="${esc(ch.phrase)}"></label>
@@ -4928,9 +5019,9 @@ function renderEditor(){
       <p class="small" style="margin-top:8px">Trocar a classe volta a arma, a habilidade e a aparência para o padrão daquela classe.</p>
     </details>
     <details class="ed-sec" data-sec="look" ${edOpen.look ? 'open' : ''}><summary>Aparência</summary>
-      <div class="ed-label">Visual pronto</div>${visHTML(ch, 'ed')}
-      <p class="small" style="margin:6px 0 10px">Escolha A, B ou C e ajuste o resto como quiser. As cores que você mudou ficam.</p>
-      ${grp('hs', HS)}${grp('tr', TR)}${grp('acc', ACCS)}${grp('face', FACES)}${grp('ex', EXS)}
+      <div class="ed-label">Começar de um visual pronto</div>${visHTML(ch, 'ed')}
+      <p class="small" style="margin:6px 0 4px">Depois troque cabelo, roupa e acessório à vontade: todas as peças do jogo estão aqui. As cores que você mudou ficam.</p>
+      ${LOOK_GROUPS.map(grp).join('')}
       <p class="small" style="margin-top:8px">O cachecol usa a Cor livre 1 e a capa, a Cor livre 2.</p>
     </details>
     <details class="ed-sec" data-sec="col" ${edOpen.col ? 'open' : ''}><summary>Cores</summary>
@@ -4941,12 +5032,56 @@ function renderEditor(){
       <p class="small" style="margin-bottom:10px">Distribua até ${SPEC_BUDGET} pontos. <span id="specLeft">Restam ${SPEC_BUDGET - spent}.</span></p>
       ${Object.entries(SPEC).map(([k, n]) => `<div class="spec-row"><span>${n}</span><input type="range" min="1" max="10" data-spec="${k}" value="${ch.spec[k]}" aria-label="${n}"><b id="spec-${k}">${ch.spec[k]}</b></div>`).join('')}
     </details>
-    <div class="ed-sec" style="display:flex;gap:8px;flex-wrap:wrap">
+    <div class="ed-sec mt-foot">
       <button class="btn sm" data-ed="dup" type="button">Duplicar</button>
-      <button class="btn sm warn" data-ed="del" type="button" ${S.chars.length < 2 ? 'disabled title="É preciso ter pelo menos uma personagem"' : ''}>${delArmed === ch.id ? 'Clique de novo para excluir' : 'Excluir personagem'}</button>
+      <button class="btn sm warn" data-ed="del" type="button" ${S.chars.length < 2 ? 'disabled title="É preciso ter pelo menos uma personagem"' : ''}>${delArmed === ch.id ? 'Toque de novo para remover' : 'Remover do elenco'}</button>
+      <span class="sp"></span>
+      <button class="btn primary sm" data-ed="back" type="button">Pronto</button>
     </div>`;
   const ed = $('#editor'), edK = edH + JSON.stringify(ch); if (ed._k === edK) return; ed._k = edK; ed.innerHTML = edH;
-  visDraw(ed, ch); wpnDraw(ed, ch);
+  visDraw(ed, ch); wpnDraw(ed, ch); lookDraw(ed, ch);
+}
+/* Aba Personagem: só quem está no dojo e os três visuais. O resto fica em Montar (botão Editar). */
+function renderPers(){
+  const ch = HERO(), C = CLASSES[ch.cls] || CLASSES.samurai;
+  const fact = (k, v, wide, cl) => `<div class="pf-item${wide ? ' wide' : ''}${cl ? ' ' + cl : ''}"><dt>${k}</dt><dd>${v}</dd></div>`;
+  const spent = Object.keys(SPEC).reduce((a, k) => a + (+ch.spec[k] || 0), 0);
+  const h = `<div class="pf-head">
+      <div class="pf-name"><h3>${esc(ch.name || 'Sem nome')}</h3><span class="tagon">NO DOJO</span></div>
+      <p class="pf-title">${ch.title ? esc(ch.title) : `${esc(C.n)} <span class="jp">${C.k}</span>`}</p>
+    </div>
+    <div class="pf-grid">
+      <div class="pf-look">
+        <div class="p-portrait"><canvas id="persPortrait" width="96" height="60"></canvas></div>
+        <div class="ed-label">Aparência</div>${visHTML(ch, 'pers')}
+        <p class="small" style="margin-top:6px">Escolha um dos três visuais. Cabelo, roupa e cores mudam em Editar.</p>
+      </div>
+      <div class="pf-info">
+        ${ch.phrase ? `<blockquote class="pf-quote">“${esc(ch.phrase)}”</blockquote>` : ''}
+        <h4 class="pf-h">Identidade</h4>
+        <dl class="pf-facts">
+          ${fact('Classe', `${esc(C.n)} <span class="jp">${C.k}</span>`)}
+          ${fact('Arma', `<span class="ros-wpn"><canvas class="wpn-mini" width="20" height="20" data-wi="${ch.weapon}" aria-hidden="true"></canvas>${esc(WEAPONS[ch.weapon] || '')}</span>`)}
+          ${fact('Personalidade', esc(PERSONAS[ch.persona] || ''), false, 'pers')}
+          ${fact('Habilidade', esc(PERKS[ch.perk] || C.perk), true)}
+        </dl>
+        <h4 class="pf-h">História</h4>
+        <p class="pf-story${ch.story ? '' : ' none'}">${ch.story ? esc(ch.story) : 'Ainda sem história. Dá para escrever em Editar.'}</p>
+        <h4 class="pf-h">Especificações <span class="mono">${spent}/${SPEC_BUDGET}</span></h4>
+        <div class="pf-specs">${Object.entries(SPEC).map(([k, n]) => `<div class="pf-spec"><span>${n}</span><div class="track" role="img" aria-label="${n}: ${ch.spec[k]} de 10"><div class="fill" style="width:${(+ch.spec[k] || 0) * 10}%"></div></div><b>${ch.spec[k]}</b></div>`).join('')}</div>
+      </div>
+    </div>
+    <div class="pers-acts"><button class="btn primary sm" type="button" data-pers="edit">Editar personagem</button><button class="btn sm" type="button" data-pers="elenco">Trocar de personagem</button></div>`;
+  const el = $('#persCard'), k = h + JSON.stringify([ch.cls, ch.look, ch.col]); if (el._k === k) return; el._k = k; el.innerHTML = h;
+  visDraw(el, ch); wpnDraw(el);
+}
+/* Tira alguém do elenco. Sempre sobra pelo menos uma; se sair quem estava no dojo, entra a primeira da lista. */
+function removeChar(id){
+  const ch = S.chars.find(c => c.id === id); if (!ch || S.chars.length < 2) return;
+  S.chars = S.chars.filter(c => c !== ch);
+  if (S.activeChar === id) S.activeChar = S.chars[0].id;
+  if (S.editChar === id) S.editChar = S.activeChar;
+  addLog(`${ch.name || 'Uma personagem'} saiu do elenco.`); toast(`${ch.name || 'Personagem'} saiu do elenco.`);
 }
 /* Ícones das armas: pixel art 16x16 desenhada à mão, com contorno, brilho e sombra. */
 const WPN_PAL = {"o": "#170f22", "s": "#f4f6fb", "S": "#a7b0c8", "k": "#2c2346", "w": "#e6dcc0", "g": "#f5c66b", "G": "#b9852c", "b": "#b07a45", "B": "#73492a", "p": "#f6f1e4", "P": "#cfc4a8", "r": "#e0444f", "c": "#8ff3f6", "C": "#3fb7c7"};
@@ -4961,18 +5096,30 @@ const WPN_ICONS = {
   martelo:['.........ooo....','........ossSo...','.......ossSSSo..','......ossSSSSSo.','.......ossSSSSo.','........ossSSo..','........oosso...','.......obBoo....','......obBo......','.....obBo.......','....obBo........','...obBo.........','..obBo..........','.obBo...........','obBo............','ogo.............'],
   leque:['................','................','................','....oooooooo....','..oorrrrrrrroo..','.orrPPPPpppprro.','orrppPPPpppPPrro','rPpppPPPpppPPPPr','rPPpppPPppPPPPpr','PPPPppPPppPPPppp','PPPPPppPpPPPpppp','ppPPPPobboPpppPP','ppppPoobboopPPPP','pppppoobbooPPPPP','PPPPPoobbooppppp','ooooo.oggo.ooooo']
 };
+/* Desenha centrado pelo que a arte ocupa de fato (o leque, por exemplo, não usa as 3 linhas de cima),
+   num quadrado maior que a arte, para todos terem a mesma folga até a borda. */
+const WPN_BOX = {};
+function wpnBox(id){
+  if (WPN_BOX[id]) return WPN_BOX[id];
+  let x0 = 16, y0 = 16, x1 = -1, y1 = -1;
+  WPN_ICONS[id].forEach((row, y) => { for (let x = 0; x < 16; x++) if (row[x] !== '.') { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } });
+  return (WPN_BOX[id] = { x0, y0, w:x1 - x0 + 1, h:y1 - y0 + 1 });
+}
 function wpnIcon(c, id){
-  const g = c.getContext('2d'); g.clearRect(0, 0, 16, 16);
-  (WPN_ICONS[id] || WPN_ICONS.katana).forEach((row, y) => { for (let x = 0; x < 16; x++) { const k = row[x]; if (k !== '.') { g.fillStyle = WPN_PAL[k]; g.fillRect(x, y, 1, 1); } } });
+  if (!WPN_ICONS[id]) id = 'katana';
+  const g = c.getContext('2d'), W = c.width, H = c.height, B = wpnBox(id);
+  const ox = Math.floor((W - B.w) / 2) - B.x0, oy = Math.floor((H - B.h) / 2) - B.y0;
+  g.clearRect(0, 0, W, H);
+  WPN_ICONS[id].forEach((row, y) => { for (let x = 0; x < 16; x++) { const k = row[x]; if (k !== '.') { g.fillStyle = WPN_PAL[k]; g.fillRect(x + ox, y + oy, 1, 1); } } });
 }
 function wpnDraw(root){ root.querySelectorAll('canvas[data-wi]').forEach(c => wpnIcon(c, c.dataset.wi)); }
 function renderRoster(){
   const rosH = S.chars.map(ch => {
     const C = CLASSES[ch.cls] || CLASSES.samurai, act = ch.id === S.activeChar;
     return `<li class="row-item ros ${ch.id === S.editChar ? 'editing' : ''}" data-id="${ch.id}"><canvas width="24" height="30"></canvas>
-      <div class="n"><b>${esc(ch.name || 'Sem nome')}</b> ${act ? '<span class="tagon">NO DOJO</span>' : ''}<br><span class="small ros-sub">${esc(ch.title || C.n)}<span class="ros-wpn"><canvas class="wpn-mini" width="16" height="16" data-wi="${ch.weapon}" aria-hidden="true"></canvas>${esc(WEAPONS[ch.weapon] || '')}</span></span>
+      <div class="n"><b>${esc(ch.name || 'Sem nome')}</b> ${act ? '<span class="tagon">NO DOJO</span>' : ''}<br><span class="small ros-sub">${esc(ch.title || C.n)}<span class="ros-wpn"><canvas class="wpn-mini" width="20" height="20" data-wi="${ch.weapon}" aria-hidden="true"></canvas>${esc(WEAPONS[ch.weapon] || '')}</span></span>
       <div class="spec-mini">${Object.entries(SPEC).map(([k, n]) => `<span>${n.slice(0, 3).toUpperCase()} ${ch.spec[k]}</span>`).join('')}</div></div>
-      <div class="acts"><button class="btn sm" data-r="edit">Editar</button>${act ? '' : '<button class="btn sm primary" data-r="use">Usar</button>'}</div></li>`;
+      <div class="acts"><button class="btn sm" data-r="edit">Editar</button>${act ? '' : '<button class="btn sm primary" data-r="use">Usar</button>'}${S.chars.length > 1 ? `<button class="btn sm rm" data-r="rm" ${rmArmed === ch.id ? 'data-armed' : ''} aria-label="${rmArmed === ch.id ? 'Confirmar: remover' : 'Remover'} ${esc(ch.name || 'personagem')} do elenco">${rmArmed === ch.id ? 'Confirmar' : 'Remover'}</button>` : ''}</div></li>`;
   }).join('');
   const ro = $('#roster'), roK = rosH + JSON.stringify(S.chars.map(c => [c.cls, c.look, c.col])); if (ro._k === roK) return; ro._k = roK; ro.innerHTML = rosH;
   $$('#roster .ros').forEach(li => { const ch = S.chars.find(c => c.id === li.dataset.id); drawFront(li.querySelector('canvas').getContext('2d'), 5, 29, { pal:charPal(ch), legs:'stand', arm:'down', u:1 }); wpnDraw(li, ch); });
@@ -4981,14 +5128,18 @@ function renderRoster(){
 const P_TABS = ['pers','elenco','prog','loja'];
 let pTab = 'pers';
 function renderPTabs(){
-  P_TABS.forEach(k => { const on = k === pTab, t = $('#pt-' + k); t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; $('#pp-' + k).hidden = !on; });
+  /* 'montar' não tem aba: a aba Elenco fica marcada enquanto se monta alguém. */
+  const sel = pTab === 'montar' ? 'elenco' : pTab;
+  P_TABS.forEach(k => { const on = k === sel, t = $('#pt-' + k); t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; $('#pp-' + k).hidden = k !== pTab; });
+  $('#pp-montar').hidden = pTab !== 'montar';
   $('#pc-elenco').textContent = S.chars.length > 1 ? S.chars.length : '';
   $('#pc-loja').innerHTML = S.ryo ? `${S.ryo}<span class="pc-u"> ryō</span>` : '';
 }
-function pGo(k, focus){ pTab = k; renderPTabs(); if (focus) $('#pt-' + k).focus(); window.scrollTo({ top:0 }); }
+function pGo(k, focus){ pTab = k; renderPTabs(); if (focus && $('#pt-' + k)) $('#pt-' + k).focus(); window.scrollTo({ top:0 }); }
+function openMontar(id){ S.editChar = id; delArmed = null; rmArmed = null; pTab = 'montar'; renderPerfil(); window.scrollTo({ top:0 }); }
 function renderPerfil(){
   renderPTabs();
-  renderEditor(); renderRoster();
+  renderPers(); renderEditor(); renderRoster();
   const pg = $('#presetsGrid');
   if (!pg.childElementCount) {
     pg.innerHTML = PRESETS.map((p, i) => `<button type="button" class="pre" data-preset="${i}"><canvas width="24" height="30"></canvas><b>${esc(p.name)}</b><span>${CLASSES[p.cls].n}</span></button>`).join('');
@@ -5169,8 +5320,7 @@ function summaryHTML(k){
   const pauses = d.breaks + d.skips;
   const card = `<article class="tcg daycard" style="--tier:${C[2]}" data-holo="${ti === 4 ? 1 : 0}" aria-label="Carta do dia: ${T[0]}">
     <div class="tcg-name"><h3>${esc(short.charAt(0).toUpperCase() + short.slice(1))}</h3><span class="tcg-attr">日</span></div>
-    <div class="tcg-stars" aria-label="${T[0]}: ${ti} de 4 estrelas">${'<i>★</i>'.repeat(ti)}</div>
-    <div class="tcg-art"><canvas width="120" height="112" id="dayCv"></canvas><div class="tcg-holo" aria-hidden="true"></div></div>
+    <div class="tcg-art"><canvas width="144" height="112" id="dayCv"></canvas><div class="tcg-holo" aria-hidden="true"></div><div class="tcg-stars" aria-label="${T[0]}: ${ti} de 4 estrelas">${'<i>★</i>'.repeat(ti)}</div></div>
     <div class="tcg-code"><span>${T[0]}</span><span>DIA-${String(m).padStart(2, '0')}${String(dd).padStart(2, '0')}</span></div>
     <div class="tcg-text"><b>[Resumo do dia]</b>
       <dl class="day-atts">
@@ -5248,6 +5398,8 @@ function renderAll(){
 }
 function go(v){
   if (!['dojo','missoes','perfil','jogo','resumo'].includes(v)) v = 'dojo';
+  /* Entrar no Perfil (vindo de outra tela) sempre abre na aba Personagem. */
+  if (v === 'perfil' && S.view !== 'perfil') pTab = 'pers';
   S.view = v; document.body.dataset.view = v;
   $$('.view').forEach(s => s.hidden = s.id !== 'view-' + v);
   $$('.bnav button').forEach(b => { if (b.dataset.go === v) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
@@ -5315,14 +5467,18 @@ function wire(){
     if (st === 'plan') start(); else if (st === 'focus' || st === 'break') toggle(); else if (st === 'mini') continueMini();
   });
   const sIn = $('#scrollIn');
-  $('#scrollBtn').addEventListener('click', () => { addDistr(sIn.value); sIn.value = ''; });
   sIn.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addDistr(sIn.value); sIn.value = ''; } });
   document.addEventListener('change', e => { const c = e.target.closest('input[data-step]'); if (c) toggleStep(c.dataset.task, c.dataset.step, c.checked); });
-  $('#talkBtn').addEventListener('click', () => {
+  $('#nextCard').addEventListener('click', e => {
+    const b = e.target.closest('[data-focus]'); if (!b || !S.tasks.some(x => x.id === b.dataset.focus)) return;
+    S.active = b.dataset.focus; renderMissionCard(); renderStrip(); renderDialog(true); save();
+    const t = activeTask(); if (t) toast(`Missão ativa: ${t.name}.`);
+  });
+  $('#cc').addEventListener('click', e => { if (!e.target.closest('[data-talk]')) return;
     const q = $('#quote'), line = TALK[Math.floor(Math.random()*TALK.length)];
     q.dataset.talk = '1'; q.textContent = ''; let i = 0;
-    clearInterval(q._t);
-    q._t = setInterval(() => { i += 2; q.textContent = '“' + line.slice(0, i) + (i >= line.length ? '”' : ''); if (i >= line.length) { clearInterval(q._t); setTimeout(() => { delete q.dataset.talk; renderCard(); }, 9000); } }, reduced ? 1 : 28);
+    clearInterval(q._t); clearTimeout(q._r);
+    q._t = setInterval(() => { i += 2; q.textContent = '“' + line.slice(0, i) + (i >= line.length ? '”' : ''); if (i >= line.length) { clearInterval(q._t); q._r = setTimeout(() => { delete q.dataset.talk; renderCard(); }, 9000); } }, reduced ? 1 : 28);
   });
   $('#bannerGo').addEventListener('click', () => { sumDay = S.pendingSummary; S.pendingSummary = null; save(); go('resumo'); });
   $('#bannerX').addEventListener('click', () => { S.pendingSummary = null; renderBanner(); save(); });
@@ -5359,7 +5515,7 @@ function wire(){
   $('#questFocus').addEventListener('submit', e => { if (!e.target.closest('.qn-form')) return; e.preventDefault(); questCreate(); });
   $('#view-perfil .p-tabs').addEventListener('click', e => { const b = e.target.closest('[data-ptab]'); if (b) pGo(b.dataset.ptab, true); });
   $('#view-perfil .p-tabs').addEventListener('keydown', e => {
-    const i = P_TABS.indexOf(pTab), n = P_TABS.length, m = { ArrowRight:1, ArrowLeft:-1 }[e.key];
+    const i = P_TABS.indexOf(pTab === 'montar' ? 'elenco' : pTab), n = P_TABS.length, m = { ArrowRight:1, ArrowLeft:-1 }[e.key];
     if (m) { e.preventDefault(); pGo(P_TABS[(i + m + n) % n], true); }
   });
   $('#view-missoes .m-tabs').addEventListener('click', e => { const b = e.target.closest('[data-mtab]'); if (!b) return; mTab = b.dataset.mtab; renderMissoes(); b.focus(); });
@@ -5431,12 +5587,12 @@ function wire(){
   $('#distrList').addEventListener('click', e => { const b = e.target.closest('[data-dact]'); if (!b) return; S.distr = S.distr.filter(d => d.id !== b.dataset.id); renderMissoes(); renderStrip(); save(); });
   // Personagens
   let edT;
-  const edChanged = (full) => { const ch = EC(); if (ch.id === S.activeChar) renderCard(); clearTimeout(edT); edT = setTimeout(() => { renderRoster(); save(); }, 250); if (full) renderEditor(); };
+  const edChanged = (full) => { const ch = EC(); if (ch.id === S.activeChar) renderCard(); clearTimeout(edT); edT = setTimeout(() => { renderRoster(); renderPers(); save(); }, 250); if (full) renderEditor(); };
   const ED = $('#editor');
   ED.addEventListener('toggle', e => { const d = e.target.closest && e.target.closest('details[data-sec]'); if (d) edOpen[d.dataset.sec] = d.open; }, true);
   ED.addEventListener('input', e => {
     const ch = EC(), t = e.target;
-    if (t.dataset.f && t.dataset.f !== 'cls') { ch[t.dataset.f] = t.value; if (t.dataset.f === 'name') $('#editor h3').textContent = 'Editando: ' + (t.value || 'Sem nome'); edChanged(false); }
+    if (t.dataset.f && t.dataset.f !== 'cls') { ch[t.dataset.f] = t.value; if (t.dataset.f === 'name') $('#edTitle').textContent = 'Montar: ' + (t.value || 'Sem nome'); edChanged(false); }
     if (t.dataset.col) { ch.col[t.dataset.col] = t.value; edChanged(false); }
     if (t.dataset.spec) {
       const k = t.dataset.spec, others = Object.keys(SPEC).filter(x => x !== k).reduce((a, x) => a + (+ch.spec[x] || 0), 0);
@@ -5456,23 +5612,30 @@ function wire(){
     const wb = e.target.closest('[data-wpn]'); if (wb) { ch.weapon = wb.dataset.wpn; $$('#editor [data-wpn]').forEach(x => x.setAttribute('aria-checked', x === wb)); $('#wpnName').textContent = WEAPONS[ch.weapon]; edChanged(false); return; }
     const b = e.target.closest('[data-ed]'); if (!b) return;
     const a = b.dataset.ed;
+    if (a === 'back') { delArmed = null; pGo('elenco'); renderRoster(); return; }
     if (a === 'activate') { S.activeChar = ch.id; addLog(`${ch.name || 'Sua personagem'} entrou no dojo.`); renderAll(); save(); }
     if (a === 'resetcol') { ch.col = {}; edChanged(true); }
-    if (a === 'dup') { const c = newChar(JSON.parse(JSON.stringify(ch))); c.name = (ch.name || 'Personagem') + ' (cópia)'; S.chars.push(c); S.editChar = c.id; pTab = 'pers'; renderPerfil(); save(); toast('Cópia criada. Ela está no Elenco.'); }
+    if (a === 'dup') { const c = newChar(JSON.parse(JSON.stringify(ch))); c.name = (ch.name || 'Personagem') + ' (cópia)'; S.chars.push(c); openMontar(c.id); save(); toast('Cópia criada. Ela está no Elenco.'); }
     if (a === 'del') {
       if (S.chars.length < 2) return;
       if (delArmed !== ch.id) { delArmed = ch.id; renderEditor(); setTimeout(() => { if (delArmed === ch.id) { delArmed = null; if (S.view === 'perfil') renderEditor(); } }, 4000); return; }
-      delArmed = null; S.chars = S.chars.filter(c => c.id !== ch.id);
-      if (S.activeChar === ch.id) S.activeChar = S.chars[0].id;
-      S.editChar = S.activeChar; addLog(`${ch.name || 'Uma personagem'} saiu do elenco.`); renderAll(); save();
+      delArmed = null; removeChar(ch.id); pTab = 'elenco'; renderAll(); save(); window.scrollTo({ top:0 });
     }
   });
   $('#roster').addEventListener('click', e => {
     const b = e.target.closest('[data-r]'); if (!b) return;
     const id = b.closest('.ros').dataset.id;
-    if (b.dataset.r === 'edit') { S.editChar = id; pTab = 'pers'; renderPerfil(); window.scrollTo({ top:0 }); }
+    if (b.dataset.r === 'edit') openMontar(id);
+    if (b.dataset.r === 'rm') {
+      if (rmArmed !== id) { rmArmed = id; renderRoster(); const again = $(`#roster .ros[data-id="${id}"] [data-r="rm"]`); if (again) again.focus(); setTimeout(() => { if (rmArmed === id) { rmArmed = null; if (S.view === 'perfil') renderRoster(); } }, 4000); return; }
+      rmArmed = null; removeChar(id); renderAll();
+    }
     if (b.dataset.r === 'use') { S.activeChar = id; S.editChar = id; const ch = HERO(); addLog(`${ch.name || 'Sua personagem'} entrou no dojo.`); toast(`${ch.name || 'Personagem'} está no dojo.`); renderAll(); }
     save();
+  });
+  $('#persCard').addEventListener('click', e => {
+    const b = e.target.closest('[data-pers]'); if (!b) return;
+    if (b.dataset.pers === 'edit') openMontar(S.activeChar); else pGo('elenco');
   });
   document.addEventListener('click', e => {
     const v = e.target.closest('[data-vis]'); if (!v) return;
@@ -5480,12 +5643,12 @@ function wire(){
     applyOpt(ch, +v.dataset.vis); renderAll(); save();
     toast(`${ch.name || 'Personagem'} agora usa o visual ${'ABC'[+v.dataset.vis]}.`);
   });
-  $('#newChar').addEventListener('click', () => { const c = newChar({ name:'Nova personagem', cls:'samurai' }); S.chars.push(c); S.activeChar = c.id; S.editChar = c.id; edOpen.id = true; pTab = 'pers'; renderAll(); save(); window.scrollTo({ top:0 }); toast('Personagem criada. Dê um nome e monte o visual.'); });
+  $('#newChar').addEventListener('click', () => { const c = newChar({ name:'Nova personagem', cls:'samurai' }); S.chars.push(c); S.activeChar = c.id; S.editChar = c.id; edOpen.id = true; edOpen.look = true; pTab = 'montar'; delArmed = null; renderAll(); save(); window.scrollTo({ top:0 }); toast('Personagem criada. Dê um nome e monte o visual.'); });
   $('#presetsGrid').addEventListener('click', e => {
     const b = e.target.closest('[data-preset]'); if (!b) return;
     const c = newChar(JSON.parse(JSON.stringify(PRESETS[+b.dataset.preset])));
     if (S.chars.some(x => x.name === c.name)) c.name += ' ' + (S.chars.filter(x => x.name.startsWith(c.name)).length + 1);
-    S.chars.push(c); S.activeChar = c.id; S.editChar = c.id; pTab = 'pers';
+    S.chars.push(c); S.activeChar = c.id; S.editChar = c.id; pTab = 'montar'; delArmed = null;
     addLog(`${c.name}, ${CLASSES[c.cls].n}, entrou no elenco.`); toast(`${c.name} entrou no dojo.`); renderAll(); save(); window.scrollTo({ top:0 });
   });
   const setScene = v => { if (!SCENES[v]) return; S.cfg.scene = v; parts = []; bgDirty = true; build3d(); if (S3.view) $('#rvName').textContent = SCENES[v]; renderStage(); if (S.view === 'jogo') renderJogo(); save(); };
